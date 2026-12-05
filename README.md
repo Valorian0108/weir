@@ -18,6 +18,6 @@ The first user is the owner. The proof story is a memecoin wallet that fell from
 ## Status
 
 - Phase 0: charter, envelope, threat model, repository, ledger, approval log.
-- Toolchain: Node 24.18.0, npm 11.16.0, Rust 1.99.1, Cargo 1.99.1, Git 2.55.0.
-- Solana CLI and Anchor CLI are not installed yet. The build waits for a WSL2 or Docker decision.
+- Toolchain: WSL2 Ubuntu with Solana CLI 4.3.2, Anchor CLI 1.2.2, Rust 1.99.1, Cargo 1.99.1. Windows has Node 24.18.0, npm 11.16.0, Git 2.55.0.
+- The program builds in WSL2. The UI can run on Windows.
 - No code. No keys. No transactions.

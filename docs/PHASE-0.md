@@ -11,29 +11,31 @@
 - [x] `.env.example`, `.gitignore`
 - [x] Toolchain check
 - [x] Local git, no remote
-- [ ] Solana CLI and Anchor CLI install
-- [ ] Phase 0 proof gate: owner signs the charter and the envelope
+- [x] Solana CLI and Anchor CLI present in WSL2
+- [x] Phase 0 proof gate: owner approved the charter and the envelope with "go"
 
 ## Toolchain check, 2026-12-05
+
+Windows:
 
 - Node 24.18.0
 - npm 11.16.0
 - Rust 1.99.1
 - Cargo 1.99.1
 - Git 2.55.0
-- Solana CLI: missing
-- Anchor CLI: missing
 
-## The gap
+WSL2 Ubuntu:
 
-The vault needs the Solana CLI and the Anchor CLI to build and deploy the program. On Windows, the official Solana tooling is Linux-first. The options:
+- Solana CLI 4.3.2
+- Anchor CLI 1.2.2
+- Rust 1.99.1
+- Cargo 1.99.1
+- Node and npm through the Windows path
 
-1. WSL2 with Ubuntu, then install Solana CLI and Anchor inside WSL.
-2. A Docker devcontainer with the Solana and Anchor toolchains.
-3. A native Windows install, if the current installers support it.
+## The gap, resolved
 
-Recommended: WSL2 or Docker. The decision is open.
+The Windows-side check reported Solana and Anchor missing. The WSL2 check found both already installed. The program builds in WSL2 under `/mnt/c/Users/USER/vault-agent`. The UI can run on Windows. A fresh vault keypair will be generated for the program; the existing `krypt-solana` key is not reused.
 
 ## Proof gate
 
-The owner has approved the default envelope with "go" on 2026-12-05. The only open item is the toolchain. No vault code starts until the toolchain is ready.
+Phase 0 is complete. The owner approved the default envelope with "go" on 2026-12-05.

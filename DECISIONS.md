@@ -8,4 +8,5 @@
 - V0-04: ATTRIBUTION. "Data by Coingecko API" is a hard hackathon rule. It appears as one quiet line in the data footer on every data screen, not as a banner.
 - V0-05: PERFECT, NOT 100 PERCENT. The product is perfect inside the envelope and refuses everything outside it. The refusal is a feature, not a disclaimer.
 - V0-06: LOCAL GIT, NO PUSH. The no-commit order is amended for this build: local commits only, no remote, no push. If the owner vetoes, the fallback is dated folder copies.
-- V0-07: THE TOOLCHAIN GAP. Solana CLI and Anchor CLI are missing. The build waits for a WSL2 or Docker decision. No vault code before the toolchain is ready.
+- V0-07: THE TOOLCHAIN GAP. The Windows-side check reported Solana CLI and Anchor CLI missing. The build waited for a WSL2 or Docker decision.
+- V0-08: TOOLCHAIN READY IN WSL2. The WSL2 Ubuntu check found Solana CLI 4.3.2 and Anchor CLI 1.2.2 already installed, with Rust 1.99.1 and Cargo 1.99.1. The program builds in WSL2 at `/mnt/c/Users/USER/vault-agent`. The UI can run on Windows. A fresh vault keypair will be generated for the program; the existing `krypt-solana` key is not reused. Phase 0 is complete.
