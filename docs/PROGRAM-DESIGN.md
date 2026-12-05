@@ -19,6 +19,7 @@ Seeds: `["mandate", owner, mint]`.
 | Field | Type | Purpose |
 | --- | --- | --- |
 | owner | Pubkey | The user |
+| owner_token | Pubkey | The exact protected token account |
 | mint | Pubkey | The protected token |
 | amount | u64 | The approved amount |
 | destination | Pubkey | The owner's USDC token account |
@@ -26,6 +27,7 @@ Seeds: `["mandate", owner, mint]`.
 | liquidity_drop_bps | u16 | The liquidity guard in basis points |
 | slippage_bps | u16 | The maximum slippage |
 | expiry | i64 | The mandate expiry |
+| created_at | i64 | The creation time |
 | status | enum | Active, Exited, Revoked |
 | keeper | Pubkey | The authorized caller |
 | token_program | Pubkey | SPL Token or Token-2022 |
@@ -42,7 +44,7 @@ This is the delegate the user approves. It signs the token transfer and the Jupi
 
 Seeds: `["config"]`.
 
-Holds the token allowlist and the per-token position cap. The cap is a share of the pool depth. The keeper updates the cap from CoinGecko data, and the program reads it at `create_mandate`. This is a trust point, documented.
+Holds the admin, the keeper, the token allowlist and the per-token position cap. The cap is a share of the pool depth. The keeper updates the cap from CoinGecko data, and the program reads it at `create_mandate`. This is a trust point, documented.
 
 ## Instructions
 
@@ -67,12 +69,14 @@ Args: `min_out` (the slippage floor), the route accounts.
 
 Checks:
 
+- The caller is the keeper in the config.
 - The status is Active.
 - The current time is at or before the expiry.
-- The caller is the keeper.
+- The owner token account is the one bound to the mandate.
 - The delegate approval is still valid.
 - The amount is at most the mandate amount.
 - The USDC destination is the owner's token account.
+- The keeper's `min_out` is at least the mandate's slippage floor.
 - The swap output is at least `min_out`.
 - The status is set to Exited after the swap.
 - An event records the trigger, the route, the amounts and the slippage.
@@ -107,6 +111,8 @@ Recommended: Phase 2a uses the mock swap to prove the program, then Phase 2b add
 | Test | Expected |
 | --- | --- |
 | Unauthorized caller | reject |
+| Caller is not the keeper | reject |
+| Token account is not the bound one | reject |
 | Wrong mint | reject |
 | Amount over the mandate | reject |
 | Destination is not the owner's USDC account | reject |

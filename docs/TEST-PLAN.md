@@ -39,13 +39,11 @@
 | 21 | Revoke from a non-owner | Rejected, unauthorized |
 | 22 | Execute after a revoke | Rejected, not active |
 
-## Gaps found before the tests
+## Gaps found and fixed before the tests
 
-These are real and must be fixed before the cases can pass.
-
-1. **No keeper check.** `execute_exit` can be called by anyone. The design says the keeper is the caller. The config needs a `keeper` field, and `execute_exit` needs a `keeper: Signer` account checked against it. Otherwise an attacker can grief a user by triggering an early exit inside the slippage cap.
-2. **The slippage cap is not enforced by the program.** The program checks `usdc_out >= min_out`, but `min_out` is supplied by the keeper. A malicious keeper can pass a low `min_out` and fill at a bad price. For the mock swap, the program must compute the expected output from the config rate and reject anything below `expected * (1 - mandate.slippage_bps / 10000)`. The `min_out` argument can remain as an extra floor.
-3. **The mandate does not bind the owner token account.** It stores the mint and the owner, not the exact token account. `execute_exit` accepts any owner token account with the right mint and delegate. The mandate should store `owner_token: Pubkey` and check it. This prevents a different account with a different approval from being used.
+1. **Keeper check.** `Config.keeper` is set at init; `execute_exit` requires a `keeper: Signer` and checks it. An unauthorized caller gets `Unauthorized`.
+2. **Mandate slippage floor.** The program computes the expected output from the mock rate and requires `min_out >= expected_out * (10000 - slippage_bps) / 10000`, then `expected_out >= min_out`. A low keeper floor is rejected.
+3. **Owner token binding.** `Mandate.owner_token` is stored at creation and checked at execution. A different token account is rejected with `WrongTokenAccount`.
 
 ## The order
 
