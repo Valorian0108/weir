@@ -10,3 +10,11 @@
 - V0-06: LOCAL GIT, NO PUSH. The no-commit order is amended for this build: local commits only, no remote, no push. If the owner vetoes, the fallback is dated folder copies.
 - V0-07: THE TOOLCHAIN GAP. The Windows-side check reported Solana CLI and Anchor CLI missing. The build waited for a WSL2 or Docker decision.
 - V0-08: TOOLCHAIN READY IN WSL2. The WSL2 Ubuntu check found Solana CLI 4.3.2 and Anchor CLI 1.2.2 already installed, with Rust 1.99.1 and Cargo 1.99.1. The program builds in WSL2 at `/mnt/c/Users/USER/vault-agent`. The UI can run on Windows. A fresh vault keypair will be generated for the program; the existing `krypt-solana` key is not reused. Phase 0 is complete.
+
+## Phase 1, 2026-12-05
+
+- V1-01: THE SIGNAL LAYER IS BUILT. Domain types, the WIF envelope, the trigger engine, the CoinGecko Pro client, the replay and event finder, the live signal CLI, the backtest CLI and the depth collector. 23 tests pass and the typecheck is clean.
+- V1-02: THE EXACT-THRESHOLD FIX. A 20 percent drop computes as 19.999999999999996 in binary floating point. The trigger now uses a 1e-9 percentage-point tolerance so the exact threshold fires. Locked by test.
+- V1-03: THE BACKTEST METRIC. The first run compared the exit to the daily close peak. The report now uses the replay's own trail high and the low after the trigger. The five events are spaced at least 30 days apart so they are not all from the same month.
+- V1-04: THE BACKTEST IS CLOSE-BASED HOURLY. The live poll is 30 seconds. The liquidity guard is unit-tested but not backtested on real historical depth because the OHLCV endpoint does not return pool reserves over time. The collector starts the real depth series now. Phase 2 waits for either enough depth history or a written decision to carry the limitation.
+- V1-05: THE PROOF. WIF backtest, five events, fired 5 of 5, average kept 78.64 percent of the trail high, saved versus the low after the trigger ranged from 3.38 to 52.10 percent. Live signal on 2026-12-05: WIF about $0.107, 24h high about $0.14, drawdown 22.22 percent, envelope OK, maximum position $3,859.36. Collector wrote one clean line at 2026-12-05T16:09:21.567Z with aggregate depth $3,122,656.57 across 2 qualifying pools.

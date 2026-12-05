@@ -17,7 +17,17 @@ The first user is the owner. The proof story is a memecoin wallet that fell from
 
 ## Status
 
-- Phase 0: charter, envelope, threat model, repository, ledger, approval log.
+- Phase 0: complete. Charter, envelope, threat model, repository, ledger, approval log.
+- Phase 1: the signal layer. 23/23 tests, typecheck clean, five-event WIF backtest, live signal, depth collector. See `docs/PHASE-1.md`.
 - Toolchain: WSL2 Ubuntu with Solana CLI 4.3.2, Anchor CLI 1.2.2, Rust 1.99.1, Cargo 1.99.1. Windows has Node 24.18.0, npm 11.16.0, Git 2.55.0.
-- The program builds in WSL2. The UI can run on Windows.
-- No code. No keys. No transactions.
+- No program, no keys, no transactions.
+
+## Commands
+
+```bash
+npm test
+npx tsc --noEmit
+COINGECKO_API_KEY_FILE=/path/to/.env node src/cli/signal.ts
+COINGECKO_API_KEY_FILE=/path/to/.env node src/cli/backtest.ts
+COINGECKO_API_KEY_FILE=/path/to/.env COLLECT_ONCE=1 node src/cli/collect.ts
+```
