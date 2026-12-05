@@ -70,4 +70,4 @@ The honest reading: the stop exited above the eventual low in all five events, b
 
 ## Proof gate
 
-The price-stop layer passes. The liquidity guard is pending the collector. Phase 2 does not start until the guard has either real depth history or a written decision to carry it as a known limitation.
+The price-stop layer passes. The liquidity guard is pending the collector. Phase 2 proceeds in parallel by owner decision V1-06; the guard is a known limitation, not a blocker.
