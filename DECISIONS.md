@@ -24,4 +24,5 @@
 
 - V2-01: ANCHOR 1.2.2 SHAPE. The installed template puts each instruction in its own module, uses `#[derive(InitSpace)]`, and tests with LiteSVM. `CpiContext::new_with_signer` takes the program Pubkey, not an AccountInfo. `ctx.bumps` only contains inferred bumps; the config uses an explicit bump, so the code reads `config.bump`. The first compile caught both before any test.
 - V2-02: THREE PRE-TEST GAPS FIXED. The keeper is stored in the config and checked in `execute_exit`; the mandate binds the exact owner token account; the program enforces the user's slippage floor against the mock expected output. The test plan covers them.
-- V2-03: COMPILE GATE. The program must pass `cargo check` before any LiteSVM test. The first compile failed on the shape; the fix is applied and the recompile is in flight.
+- V2-03: COMPILE GATE. The program must pass `cargo check` before any LiteSVM test. The first compile failed on the shape; the fix is applied and the recompile is clean (15.73s).
+- V2-04: MOCK POOL MODEL. Phase 2a uses two normal SPL token accounts owned by the config PDA, created with keypairs and stored in the config. The config PDA cannot sign an account creation in the LiteSVM test, so the pool accounts are not program PDAs. The program checks their addresses, owners and mints in `execute_exit`. Phase 2b replaces the mock pool with Jupiter.

@@ -93,7 +93,7 @@ The trigger proof is supplied by the keeper. The program enforces the destinatio
 
 Phase 2 has three options:
 
-1. **Mock swap.** Transfer the test token to a test pool and transfer test USDC back. Proves the delegate, the destination and the constraints, not the market.
+1. **Mock swap.** Transfer the test token to a test pool and transfer test USDC back. The pool is two normal SPL token accounts owned by the config PDA, with their addresses stored in the config. Proves the delegate, the destination and the constraints, not the market.
 2. **Jupiter CPI.** The real route. Proves the real swap path. Devnet liquidity may be missing.
 3. **Direct transfer.** Transfer the test token to a test USDC account. The simplest. Proves the delegate and the destination, not the swap.
 

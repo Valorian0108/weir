@@ -21,6 +21,8 @@ pub fn handle_initialize_config(
     ctx: Context<InitializeConfig>,
     token_mint: Pubkey,
     usdc_mint: Pubkey,
+    pool_token: Pubkey,
+    pool_usdc: Pubkey,
     keeper: Pubkey,
     cap_amount: u64,
     mock_rate_numerator: u64,
@@ -33,12 +35,15 @@ pub fn handle_initialize_config(
     );
     require_keys_neq!(token_mint, usdc_mint, VaultError::InvalidConfig);
     require_keys_neq!(keeper, Pubkey::default(), VaultError::InvalidConfig);
+    require_keys_neq!(pool_token, pool_usdc, VaultError::InvalidConfig);
 
     let config = &mut ctx.accounts.config;
     config.admin = ctx.accounts.admin.key();
     config.keeper = keeper;
     config.token_mint = token_mint;
     config.usdc_mint = usdc_mint;
+    config.pool_token = pool_token;
+    config.pool_usdc = pool_usdc;
     config.cap_amount = cap_amount;
     config.mock_rate_numerator = mock_rate_numerator;
     config.mock_rate_denominator = mock_rate_denominator;

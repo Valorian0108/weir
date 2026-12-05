@@ -34,4 +34,6 @@ pub enum VaultError {
     InvalidExpiry,
     #[msg("The basis points are invalid")]
     InvalidBps,
+    #[msg("The pool account is invalid")]
+    InvalidPool,
 }

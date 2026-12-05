@@ -7,7 +7,7 @@
 - LiteSVM, following the Anchor 1.2.2 template.
 - The program `.so` from `target/deploy/vault.so`.
 - A payer keypair, airdropped in the test.
-- The config PDA, two test mints (the protected token and the test USDC), the owner token account, the destination, the pool token account and the pool USDC account, the authority PDA.
+- The config PDA, two test mints (the protected token and the test USDC), the owner token account, the destination, the pool token account and the pool USDC account, the authority PDA. The pool accounts are normal keypairs owned by the config PDA, and their addresses are stored in the config. The LiteSVM SPL Token program is built in.
 - The owner approves the authority PDA as the SPL delegate for the amount.
 - The mandate PDA.
 - Each test builds the instruction with `Instruction::new_with_bytes` and sends a `VersionedTransaction`, following the template.
@@ -44,6 +44,15 @@
 1. **Keeper check.** `Config.keeper` is set at init; `execute_exit` requires a `keeper: Signer` and checks it. An unauthorized caller gets `Unauthorized`.
 2. **Mandate slippage floor.** The program computes the expected output from the mock rate and requires `min_out >= expected_out * (10000 - slippage_bps) / 10000`, then `expected_out >= min_out`. A low keeper floor is rejected.
 3. **Owner token binding.** `Mandate.owner_token` is stored at creation and checked at execution. A different token account is rejected with `WrongTokenAccount`.
+
+## The first written tests
+
+- `test_initialize_config`: the config stores the admin, keeper, mints, pool accounts and cap.
+- `test_create_mandate_and_exit`: the happy path, with the balance and status checks.
+- `test_wrong_keeper_is_rejected`: `Unauthorized`.
+- `test_low_min_out_is_rejected`: `SlippageExceeded`.
+- `test_wrong_owner_token_is_rejected`: `WrongTokenAccount`.
+- `test_revoke_then_exit_is_rejected`: `MandateNotActive`.
 
 ## The order
 

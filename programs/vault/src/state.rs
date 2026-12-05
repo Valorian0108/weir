@@ -7,6 +7,8 @@ pub struct Config {
     pub keeper: Pubkey,
     pub token_mint: Pubkey,
     pub usdc_mint: Pubkey,
+    pub pool_token: Pubkey,
+    pub pool_usdc: Pubkey,
     pub cap_amount: u64,
     pub mock_rate_numerator: u64,
     pub mock_rate_denominator: u64,

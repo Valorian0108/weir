@@ -27,9 +27,9 @@ pub struct ExecuteExit<'info> {
     pub owner_token: Account<'info, TokenAccount>,
     #[account(mut)]
     pub destination: Account<'info, TokenAccount>,
-    #[account(mut, seeds = [POOL_TOKEN_SEED, config.key().as_ref()], bump)]
+    #[account(mut)]
     pub pool_token: Account<'info, TokenAccount>,
-    #[account(mut, seeds = [POOL_USDC_SEED, config.key().as_ref()], bump)]
+    #[account(mut)]
     pub pool_usdc: Account<'info, TokenAccount>,
     pub token_program: Program<'info, Token>,
 }
@@ -66,6 +66,36 @@ pub fn handle_execute_exit(ctx: Context<ExecuteExit>, min_out: u64) -> Result<()
         ctx.accounts.owner_token.mint,
         mandate.token_mint,
         VaultError::WrongMint
+    );
+    require_keys_eq!(
+        ctx.accounts.pool_token.key(),
+        ctx.accounts.config.pool_token,
+        VaultError::InvalidPool
+    );
+    require_keys_eq!(
+        ctx.accounts.pool_usdc.key(),
+        ctx.accounts.config.pool_usdc,
+        VaultError::InvalidPool
+    );
+    require_keys_eq!(
+        ctx.accounts.pool_token.owner,
+        ctx.accounts.config.key(),
+        VaultError::InvalidPool
+    );
+    require_keys_eq!(
+        ctx.accounts.pool_usdc.owner,
+        ctx.accounts.config.key(),
+        VaultError::InvalidPool
+    );
+    require_keys_eq!(
+        ctx.accounts.pool_token.mint,
+        ctx.accounts.config.token_mint,
+        VaultError::InvalidPool
+    );
+    require_keys_eq!(
+        ctx.accounts.pool_usdc.mint,
+        ctx.accounts.config.usdc_mint,
+        VaultError::InvalidPool
     );
     require!(
         ctx.accounts.owner_token.amount >= mandate.amount,
