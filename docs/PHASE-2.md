@@ -1,6 +1,6 @@
 # PHASE 2
 
-**Status: the mandate program is proven on LiteSVM. 6 of 6 tests pass. No deploy.**
+**Status: the mandate program is proven on LiteSVM. 16 of 16 tests pass. No deploy.**
 
 ## What is built
 
@@ -23,7 +23,23 @@
 | `test_wrong_owner_token_is_rejected` | A different token account gets `WrongTokenAccount` | PASS |
 | `test_revoke_then_exit_is_rejected` | An exit after a revoke gets `MandateNotActive` | PASS |
 
-- `cargo test -p vault --test test_mandate`: 6 passed, 0 failed, in 2.45s.
+The full refusal matrix:
+
+| Test | Refusal |
+| --- | --- |
+| `test_amount_over_cap_is_rejected` | `AmountOverCap` |
+| `test_wrong_mint_is_rejected` | `WrongMint` |
+| `test_wrong_destination_is_rejected` | `WrongDestination` |
+| `test_missing_delegate_is_rejected` | `DelegateMissing` |
+| `test_delegate_amount_low_is_rejected` | `DelegateAmountTooLow` |
+| `test_expired_create_is_rejected` | `InvalidExpiry` |
+| `test_expired_execute_is_rejected` | `MandateExpired` |
+| `test_replay_is_rejected` | `MandateNotActive` |
+| `test_wrong_pool_is_rejected` | `InvalidPool` |
+| `test_non_owner_revoke_is_rejected` | `ConstraintSeeds` (Anchor 2006) |
+
+- `cargo test -p vault --test test_mandate`: 16 passed, 0 failed, in 3.19s.
+- Two harness facts: a non-owner revoke fails at the mandate seed check with Anchor code 2006 (`ConstraintSeeds`), not the has-one check. A replay with an identical transaction is `AlreadyProcessed` before the program runs, so the replay test pays the second transaction from the keeper to change the signature.
 - The program `.so` is 195,336 bytes, built at 18:12.
 - The program ID is `DabC6gdyG8uQokigNeu9DrdwPUxENJryQBwqN8UTzdbp`; the deploy keypair is aligned.
 
@@ -36,7 +52,7 @@
 
 ## What is not proven
 
-- The remaining failure cases: amount over cap, wrong mint, wrong destination, missing delegate, delegated amount low, expired, replay, wrong pool.
+- Token-2022 and a foreign token program are not tested. The program uses the legacy SPL Token program only.
 - The real Jupiter CPI. Phase 2a uses the mock pool.
 - The devnet deployment. No transaction yet.
 - The keeper. No 24/7 process yet.
@@ -44,7 +60,6 @@
 
 ## Next
 
-1. Add the remaining failure cases.
-2. Run `anchor build` for the IDL with the corrected toolchain.
-3. Write the keeper and the client.
-4. Deploy to devnet and run the end-to-end.
+1. Run `anchor build` for the IDL with the corrected toolchain.
+2. Write the keeper and the client.
+3. Deploy to devnet and run the end-to-end.

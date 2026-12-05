@@ -19,7 +19,7 @@ The first user is the owner. The proof story is a memecoin wallet that fell from
 
 - Phase 0: complete. Charter, envelope, threat model, repository, ledger, approval log.
 - Phase 1: the signal layer. 23/23 tests, typecheck clean, five-event WIF backtest, live signal, depth collector. See `docs/PHASE-1.md`.
-- Phase 2: the Anchor program and 6/6 LiteSVM tests. The mandate, the keeper exit, the USDC transfer, the wrong-keeper refusal, the slippage refusal, the wrong-token-account refusal, and the revoke block. See `docs/PHASE-2.md`.
+- Phase 2: the Anchor program and 16/16 LiteSVM tests. The mandate, the keeper exit, the USDC transfer, and the full refusal matrix. See `docs/PHASE-2.md`.
 - Toolchain: WSL2 Ubuntu with Solana CLI 4.3.2, Anchor CLI 1.2.2, Rust 1.99.1, Cargo 1.99.1. Windows has Node 24.18.0, npm 11.16.0, Git 2.55.0.
 - The program is local only. No deploy, no devnet transaction.
 
