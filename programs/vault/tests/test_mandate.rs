@@ -2,7 +2,7 @@ use {
     anchor_lang::{
         prelude::Pubkey,
         solana_program::{
-            instruction::Instruction, system_instruction, system_program,
+            clock::Clock, instruction::Instruction, system_instruction, system_program,
         },
         AccountDeserialize, InstructionData, ToAccountMetas,
     },
@@ -153,7 +153,7 @@ fn assert_custom_error(result: litesvm::types::TransactionResult, code: u32) {
     );
 }
 
-fn setup() -> Context {
+fn setup_with_approval(approval: Option<u64>) -> Context {
     let payer = Keypair::new();
     let owner = Keypair::new();
     let keeper = Keypair::new();
@@ -225,13 +225,15 @@ fn setup() -> Context {
         &pool_usdc.pubkey(),
         CAP,
     );
-    approve(
-        &mut svm,
-        &owner,
-        &owner_token.pubkey(),
-        &authority,
-        MANDATE_AMOUNT,
-    );
+    if let Some(amount) = approval {
+        approve(
+            &mut svm,
+            &owner,
+            &owner_token.pubkey(),
+            &authority,
+            amount,
+        );
+    }
 
     let instruction = Instruction::new_with_bytes(
         program_id,
@@ -273,15 +275,25 @@ fn setup() -> Context {
     }
 }
 
-fn create_mandate(ctx: &mut Context) -> litesvm::types::TransactionResult {
+fn setup() -> Context {
+    setup_with_approval(Some(MANDATE_AMOUNT))
+}
+
+fn create_mandate_with(
+    ctx: &mut Context,
+    owner_token: Pubkey,
+    destination: Pubkey,
+    amount: u64,
+    expiry: i64,
+) -> litesvm::types::TransactionResult {
     let instruction = Instruction::new_with_bytes(
         vault::id(),
         &vault::instruction::CreateMandate {
-            amount: MANDATE_AMOUNT,
+            amount,
             stop_bps: 2_000,
             liquidity_drop_bps: 3_000,
             slippage_bps: 500,
-            expiry: EXPIRY,
+            expiry,
         }
         .data(),
         vault::accounts::CreateMandate {
@@ -289,8 +301,8 @@ fn create_mandate(ctx: &mut Context) -> litesvm::types::TransactionResult {
             config: ctx.config,
             mandate: ctx.mandate,
             authority: ctx.authority,
-            owner_token: ctx.owner_token.pubkey(),
-            destination: ctx.destination.pubkey(),
+            owner_token,
+            destination,
             token_program: spl_token::ID,
             system_program: system_program::ID,
         }
@@ -299,13 +311,20 @@ fn create_mandate(ctx: &mut Context) -> litesvm::types::TransactionResult {
     send(&mut ctx.svm, &ctx.owner, &[&ctx.owner], &[instruction])
 }
 
-fn execute(
-    ctx: &mut Context,
+fn create_mandate(ctx: &mut Context) -> litesvm::types::TransactionResult {
+    let owner_token = ctx.owner_token.pubkey();
+    let destination = ctx.destination.pubkey();
+    create_mandate_with(ctx, owner_token, destination, MANDATE_AMOUNT, EXPIRY)
+}
+
+fn execute_instruction(
+    ctx: &Context,
     keeper: &Keypair,
     owner_token: Pubkey,
+    pool_token: Pubkey,
     min_out: u64,
-) -> litesvm::types::TransactionResult {
-    let instruction = Instruction::new_with_bytes(
+) -> Instruction {
+    Instruction::new_with_bytes(
         vault::id(),
         &vault::instruction::ExecuteExit { min_out }.data(),
         vault::accounts::ExecuteExit {
@@ -316,26 +335,62 @@ fn execute(
             authority: ctx.authority,
             owner_token,
             destination: ctx.destination.pubkey(),
-            pool_token: ctx.pool_token.pubkey(),
+            pool_token,
             pool_usdc: ctx.pool_usdc.pubkey(),
             token_program: spl_token::ID,
         }
         .to_account_metas(None),
-    );
+    )
+}
+
+fn execute_with_pool(
+    ctx: &mut Context,
+    keeper: &Keypair,
+    owner_token: Pubkey,
+    pool_token: Pubkey,
+    min_out: u64,
+) -> litesvm::types::TransactionResult {
+    let instruction = execute_instruction(ctx, keeper, owner_token, pool_token, min_out);
     send(&mut ctx.svm, &ctx.payer, &[&ctx.payer, keeper], &[instruction])
 }
 
-fn revoke(ctx: &mut Context) -> litesvm::types::TransactionResult {
+fn execute(
+    ctx: &mut Context,
+    keeper: &Keypair,
+    owner_token: Pubkey,
+    min_out: u64,
+) -> litesvm::types::TransactionResult {
+    let pool_token = ctx.pool_token.pubkey();
+    execute_with_pool(ctx, keeper, owner_token, pool_token, min_out)
+}
+
+fn execute_keeper_paid(
+    ctx: &mut Context,
+    keeper: &Keypair,
+    owner_token: Pubkey,
+    min_out: u64,
+) -> litesvm::types::TransactionResult {
+    let pool_token = ctx.pool_token.pubkey();
+    let instruction = execute_instruction(ctx, keeper, owner_token, pool_token, min_out);
+    send(&mut ctx.svm, keeper, &[keeper], &[instruction])
+}
+
+fn revoke_as(ctx: &mut Context, owner: &Keypair) -> litesvm::types::TransactionResult {
     let instruction = Instruction::new_with_bytes(
         vault::id(),
         &vault::instruction::Revoke {}.data(),
         vault::accounts::Revoke {
             mandate: ctx.mandate,
-            owner: ctx.owner.pubkey(),
+            owner: owner.pubkey(),
         }
         .to_account_metas(None),
     );
-    send(&mut ctx.svm, &ctx.owner, &[&ctx.owner], &[instruction])
+    send(&mut ctx.svm, owner, &[owner], &[instruction])
+}
+
+fn revoke(ctx: &mut Context) -> litesvm::types::TransactionResult {
+    let owner = clone_keypair(&ctx.owner);
+    revoke_as(ctx, &owner)
 }
 
 #[test]
@@ -429,4 +484,152 @@ fn test_revoke_then_exit_is_rejected() {
     let owner_token = ctx.owner_token.pubkey();
     let result = execute(&mut ctx, &keeper, owner_token, MIN_OUT);
     assert_custom_error(result, vault_error_code(VaultError::MandateNotActive));
+}
+
+#[test]
+fn test_amount_over_cap_is_rejected() {
+    let mut ctx = setup();
+    let owner_token = ctx.owner_token.pubkey();
+    let destination = ctx.destination.pubkey();
+    let result = create_mandate_with(&mut ctx, owner_token, destination, CAP + 1, EXPIRY);
+    assert_custom_error(result, vault_error_code(VaultError::AmountOverCap));
+}
+
+#[test]
+fn test_wrong_mint_is_rejected() {
+    let mut ctx = setup();
+    let other_mint = Keypair::new();
+    create_mint(&mut ctx.svm, &ctx.payer, &other_mint, 6);
+    let other_token = Keypair::new();
+    create_token_account(
+        &mut ctx.svm,
+        &ctx.payer,
+        &other_token,
+        &other_mint.pubkey(),
+        &ctx.owner.pubkey(),
+    );
+    approve(
+        &mut ctx.svm,
+        &ctx.owner,
+        &other_token.pubkey(),
+        &ctx.authority,
+        MANDATE_AMOUNT,
+    );
+    let destination = ctx.destination.pubkey();
+    let result = create_mandate_with(
+        &mut ctx,
+        other_token.pubkey(),
+        destination,
+        MANDATE_AMOUNT,
+        EXPIRY,
+    );
+    assert_custom_error(result, vault_error_code(VaultError::WrongMint));
+}
+
+#[test]
+fn test_wrong_destination_is_rejected() {
+    let mut ctx = setup();
+    let other_destination = Keypair::new();
+    create_token_account(
+        &mut ctx.svm,
+        &ctx.payer,
+        &other_destination,
+        &ctx.usdc_mint.pubkey(),
+        &ctx.payer.pubkey(),
+    );
+    let owner_token = ctx.owner_token.pubkey();
+    let result = create_mandate_with(
+        &mut ctx,
+        owner_token,
+        other_destination.pubkey(),
+        MANDATE_AMOUNT,
+        EXPIRY,
+    );
+    assert_custom_error(result, vault_error_code(VaultError::WrongDestination));
+}
+
+#[test]
+fn test_missing_delegate_is_rejected() {
+    let mut ctx = setup_with_approval(None);
+    let result = create_mandate(&mut ctx);
+    assert_custom_error(result, vault_error_code(VaultError::DelegateMissing));
+}
+
+#[test]
+fn test_delegate_amount_low_is_rejected() {
+    let mut ctx = setup_with_approval(Some(50 * ONE_TOKEN));
+    let result = create_mandate(&mut ctx);
+    assert_custom_error(result, vault_error_code(VaultError::DelegateAmountTooLow));
+}
+
+#[test]
+fn test_expired_create_is_rejected() {
+    let mut ctx = setup();
+    let owner_token = ctx.owner_token.pubkey();
+    let destination = ctx.destination.pubkey();
+    let result = create_mandate_with(&mut ctx, owner_token, destination, MANDATE_AMOUNT, -1);
+    assert_custom_error(result, vault_error_code(VaultError::InvalidExpiry));
+}
+
+#[test]
+fn test_expired_execute_is_rejected() {
+    let mut ctx = setup();
+    assert!(create_mandate(&mut ctx).is_ok());
+    let mut clock: Clock = ctx.svm.get_sysvar();
+    clock.unix_timestamp = EXPIRY + 1;
+    ctx.svm.set_sysvar(&clock);
+    let keeper = clone_keypair(&ctx.keeper);
+    let owner_token = ctx.owner_token.pubkey();
+    let result = execute(&mut ctx, &keeper, owner_token, MIN_OUT);
+    assert_custom_error(result, vault_error_code(VaultError::MandateExpired));
+}
+
+#[test]
+fn test_replay_is_rejected() {
+    let mut ctx = setup();
+    assert!(create_mandate(&mut ctx).is_ok());
+    let keeper = clone_keypair(&ctx.keeper);
+    let owner_token = ctx.owner_token.pubkey();
+    assert!(execute(&mut ctx, &keeper, owner_token, MIN_OUT).is_ok());
+    let result = execute_keeper_paid(&mut ctx, &keeper, owner_token, MIN_OUT);
+    assert_custom_error(result, vault_error_code(VaultError::MandateNotActive));
+}
+
+#[test]
+fn test_wrong_pool_is_rejected() {
+    let mut ctx = setup();
+    assert!(create_mandate(&mut ctx).is_ok());
+    let other_pool = Keypair::new();
+    create_token_account(
+        &mut ctx.svm,
+        &ctx.payer,
+        &other_pool,
+        &ctx.token_mint.pubkey(),
+        &ctx.config,
+    );
+    let keeper = clone_keypair(&ctx.keeper);
+    let owner_token = ctx.owner_token.pubkey();
+    let result = execute_with_pool(
+        &mut ctx,
+        &keeper,
+        owner_token,
+        other_pool.pubkey(),
+        MIN_OUT,
+    );
+    assert_custom_error(result, vault_error_code(VaultError::InvalidPool));
+}
+
+#[test]
+fn test_non_owner_revoke_is_rejected() {
+    let mut ctx = setup();
+    assert!(create_mandate(&mut ctx).is_ok());
+    let stranger = Keypair::new();
+    ctx.svm.airdrop(&stranger.pubkey(), 1_000_000_000).unwrap();
+    let result = revoke_as(&mut ctx, &stranger);
+    let failed = result.expect_err("a non-owner revoke must fail");
+    let debug = format!("{:?}", failed.err);
+    assert!(
+        debug.contains("Custom(2006)"),
+        "expected ConstraintSeeds (2006), got {debug}"
+    );
 }
