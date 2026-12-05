@@ -5,7 +5,8 @@
 ## The harness
 
 - LiteSVM, following the Anchor 1.2.2 template.
-- The program `.so` from `target/deploy/vault.so`.
+- The program `.so` from `target/deploy/vault.so`. The test loads it with `include_bytes!`.
+- The host toolchain is 1.99.1. The template's 1.89 pin was stale against the LiteSVM dependency graph and failed the IDL step after the program itself built.
 - A payer keypair, airdropped in the test.
 - The config PDA, two test mints (the protected token and the test USDC), the owner token account, the destination, the pool token account and the pool USDC account, the authority PDA. The pool accounts are normal keypairs owned by the config PDA, and their addresses are stored in the config. The LiteSVM SPL Token program is built in.
 - The owner approves the authority PDA as the SPL delegate for the amount.
