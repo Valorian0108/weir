@@ -13,6 +13,11 @@
 - The mandate PDA.
 - Each test builds the instruction with `Instruction::new_with_bytes` and sends a `VersionedTransaction`, following the template.
 
+## Dependency note
+
+- The fresh `Cargo.lock` resolved Solana 4.4.2 against LiteSVM 0.15 and failed inside `litesvm`. The template `Cargo.lock` is the known-good graph. Do not run `cargo update` without checking LiteSVM compatibility.
+- The fallback if the template lock still fails: pin the LiteSVM/Solana versions or move the test to `solana-program-test` or a local validator.
+
 ## The cases
 
 | # | Case | Expected |
