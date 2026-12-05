@@ -1,0 +1,10 @@
+{
+  "name": "vault-agent",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Non-custodial stop-loss and liquidity protection mandate for Solana tokens. Phase 0.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test"
+  }
+}
