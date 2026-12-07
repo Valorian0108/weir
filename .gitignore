@@ -11,4 +11,5 @@ target/
 .DS_Store
 .anchor/
 test-ledger/
-**/*.rs.bk*.tsbuildinfo
+**/*.rs.bk
+*.tsbuildinfo
