@@ -87,6 +87,7 @@ The revoke proof, on a second owner `CoKy...`:
 - Mandate `A5iuJK8tEWeTJTAA65Aft7bEPSurQD7usFUQKdTEwbXg` created with 100 VLT delegated.
 - One revoke transaction closed the mandate and removed the SPL delegate. Status `revoked`, delegate `none`.
 - An `execute_exit` simulation against the revoked mandate was refused by the program with `MandateNotActive` (6009).
+- The second owner was a throwaway devnet key, deleted after the proof. The mandate is revoked and the chain record is the evidence; no key is needed to keep the proof.
 
 The exit was a scripted rehearsal: the keeper saw a high of 1.00, a drop to 0.70 over three samples, fired on the second confirmation, and the mock pool paid 1 USDC per VLT. This proves the chain path, not a market result.
 
