@@ -21,6 +21,7 @@ pub struct ExecuteExit<'info> {
     /// CHECK: not a signer. The authority PDA signs for the token transfer.
     pub owner: UncheckedAccount<'info>,
     pub keeper: Signer<'info>,
+    /// CHECK: derived from the mandate seeds. The SPL delegate check and the transfer authority use this key.
     #[account(seeds = [AUTHORITY_SEED, mandate.key().as_ref()], bump)]
     pub authority: UncheckedAccount<'info>,
     #[account(mut)]

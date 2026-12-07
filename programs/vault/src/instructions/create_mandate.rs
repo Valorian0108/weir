@@ -22,6 +22,7 @@ pub struct CreateMandate<'info> {
         bump
     )]
     pub mandate: Account<'info, Mandate>,
+    /// CHECK: derived from the mandate seeds. The SPL delegate check compares this key.
     #[account(seeds = [AUTHORITY_SEED, mandate.key().as_ref()], bump)]
     pub authority: UncheckedAccount<'info>,
     pub owner_token: Account<'info, TokenAccount>,
