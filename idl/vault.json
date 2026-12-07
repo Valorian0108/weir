@@ -1,0 +1,717 @@
+{
+  "address": "DabC6gdyG8uQokigNeu9DrdwPUxENJryQBwqN8UTzdbp",
+  "metadata": {
+    "name": "vault",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Vault: non-custodial stop-loss and liquidity protection mandate"
+  },
+  "instructions": [
+    {
+      "name": "create_mandate",
+      "discriminator": [
+        230,
+        170,
+        158,
+        68,
+        33,
+        169,
+        16,
+        158
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "mandate",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  110,
+                  100,
+                  97,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "config.token_mint",
+                "account": "Config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mandate"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner_token"
+        },
+        {
+          "name": "destination"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "stop_bps",
+          "type": "u16"
+        },
+        {
+          "name": "liquidity_drop_bps",
+          "type": "u16"
+        },
+        {
+          "name": "slippage_bps",
+          "type": "u16"
+        },
+        {
+          "name": "expiry",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "execute_exit",
+      "discriminator": [
+        130,
+        90,
+        198,
+        58,
+        73,
+        242,
+        0,
+        236
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "mandate",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  110,
+                  100,
+                  97,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mandate.owner",
+                "account": "Mandate"
+              },
+              {
+                "kind": "account",
+                "path": "mandate.token_mint",
+                "account": "Mandate"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "relations": [
+            "mandate"
+          ]
+        },
+        {
+          "name": "keeper",
+          "signer": true
+        },
+        {
+          "name": "authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mandate"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner_token",
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "pool_token",
+          "writable": true
+        },
+        {
+          "name": "pool_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "min_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize_config",
+      "discriminator": [
+        208,
+        127,
+        21,
+        1,
+        194,
+        190,
+        196,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "token_mint",
+          "type": "pubkey"
+        },
+        {
+          "name": "usdc_mint",
+          "type": "pubkey"
+        },
+        {
+          "name": "pool_token",
+          "type": "pubkey"
+        },
+        {
+          "name": "pool_usdc",
+          "type": "pubkey"
+        },
+        {
+          "name": "keeper",
+          "type": "pubkey"
+        },
+        {
+          "name": "cap_amount",
+          "type": "u64"
+        },
+        {
+          "name": "mock_rate_numerator",
+          "type": "u64"
+        },
+        {
+          "name": "mock_rate_denominator",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "revoke",
+      "discriminator": [
+        170,
+        23,
+        31,
+        34,
+        133,
+        173,
+        93,
+        242
+      ],
+      "accounts": [
+        {
+          "name": "mandate",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  110,
+                  100,
+                  97,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "mandate.token_mint",
+                "account": "Mandate"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "mandate"
+          ]
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Mandate",
+      "discriminator": [
+        113,
+        216,
+        98,
+        159,
+        185,
+        63,
+        55,
+        18
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "ExitExecuted",
+      "discriminator": [
+        12,
+        141,
+        99,
+        213,
+        123,
+        204,
+        194,
+        140
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidConfig",
+      "msg": "The config is invalid"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidAmount",
+      "msg": "The amount must be positive and within the token balance"
+    },
+    {
+      "code": 6002,
+      "name": "AmountOverCap",
+      "msg": "The amount is above the configured cap"
+    },
+    {
+      "code": 6003,
+      "name": "WrongMint",
+      "msg": "The token is not the configured token"
+    },
+    {
+      "code": 6004,
+      "name": "WrongTokenOwner",
+      "msg": "The token account is not owned by the owner"
+    },
+    {
+      "code": 6005,
+      "name": "WrongTokenAccount",
+      "msg": "The token account is not the one bound to the mandate"
+    },
+    {
+      "code": 6006,
+      "name": "WrongDestination",
+      "msg": "The destination is not the owner's USDC account"
+    },
+    {
+      "code": 6007,
+      "name": "DelegateMissing",
+      "msg": "The delegate is missing or is not the authority PDA"
+    },
+    {
+      "code": 6008,
+      "name": "DelegateAmountTooLow",
+      "msg": "The delegated amount is below the mandate"
+    },
+    {
+      "code": 6009,
+      "name": "MandateNotActive",
+      "msg": "The mandate is not active"
+    },
+    {
+      "code": 6010,
+      "name": "MandateExpired",
+      "msg": "The mandate has expired"
+    },
+    {
+      "code": 6011,
+      "name": "Unauthorized",
+      "msg": "The caller is not authorized"
+    },
+    {
+      "code": 6012,
+      "name": "SlippageExceeded",
+      "msg": "The slippage floor was not met"
+    },
+    {
+      "code": 6013,
+      "name": "MathOverflow",
+      "msg": "The math overflowed"
+    },
+    {
+      "code": 6014,
+      "name": "InvalidExpiry",
+      "msg": "The expiry must be in the future"
+    },
+    {
+      "code": 6015,
+      "name": "InvalidBps",
+      "msg": "The basis points are invalid"
+    },
+    {
+      "code": 6016,
+      "name": "InvalidPool",
+      "msg": "The pool account is invalid"
+    }
+  ],
+  "types": [
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "keeper",
+            "type": "pubkey"
+          },
+          {
+            "name": "token_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool_token",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool_usdc",
+            "type": "pubkey"
+          },
+          {
+            "name": "cap_amount",
+            "type": "u64"
+          },
+          {
+            "name": "mock_rate_numerator",
+            "type": "u64"
+          },
+          {
+            "name": "mock_rate_denominator",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExitExecuted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mandate",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount_in",
+            "type": "u64"
+          },
+          {
+            "name": "amount_out",
+            "type": "u64"
+          },
+          {
+            "name": "min_out",
+            "type": "u64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Mandate",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner_token",
+            "type": "pubkey"
+          },
+          {
+            "name": "token_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "stop_bps",
+            "type": "u16"
+          },
+          {
+            "name": "liquidity_drop_bps",
+            "type": "u16"
+          },
+          {
+            "name": "slippage_bps",
+            "type": "u16"
+          },
+          {
+            "name": "expiry",
+            "type": "i64"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "MandateStatus"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MandateStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Active"
+          },
+          {
+            "name": "Exited"
+          },
+          {
+            "name": "Revoked"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "AUTHORITY_SEED",
+      "type": "bytes",
+      "value": "[97, 117, 116, 104, 111, 114, 105, 116, 121]"
+    },
+    {
+      "name": "BPS_DENOMINATOR",
+      "type": "u16",
+      "value": "10000"
+    },
+    {
+      "name": "CONFIG_SEED",
+      "type": "bytes",
+      "value": "[99, 111, 110, 102, 105, 103]"
+    },
+    {
+      "name": "MANDATE_SEED",
+      "type": "bytes",
+      "value": "[109, 97, 110, 100, 97, 116, 101]"
+    },
+    {
+      "name": "POOL_TOKEN_SEED",
+      "type": "bytes",
+      "value": "[112, 111, 111, 108, 95, 116, 111, 107, 101, 110]"
+    },
+    {
+      "name": "POOL_USDC_SEED",
+      "type": "bytes",
+      "value": "[112, 111, 111, 108, 95, 117, 115, 100, 99]"
+    }
+  ]
+}

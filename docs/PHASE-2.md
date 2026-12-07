@@ -50,6 +50,13 @@ The full refusal matrix:
 - The direct error-crate dev-deps were removed; the custom error code is asserted through the debug string.
 - The toolchain is 1.99.1; the workspace minimum is 1.98.1; `anchor-spl/idl-build` is enabled.
 
+## The IDL
+
+- `anchor idl build` passes with the 1.99.1 toolchain and `anchor-spl/idl-build`.
+- `idl/vault.json` is the tracked artifact, 14,423 bytes.
+- It exposes `create_mandate`, `execute_exit`, `initialize_config` and `revoke`; `Config` and `Mandate`; the `ExitExecuted` event; and errors 6000 to 6016.
+- The two unchecked `authority` accounts are documented with `/// CHECK:`.
+
 ## What is not proven
 
 - Token-2022 and a foreign token program are not tested. The program uses the legacy SPL Token program only.
