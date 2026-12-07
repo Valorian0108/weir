@@ -9,10 +9,15 @@
     "test": "node --test \"tests/*.test.ts\"",
     "signal": "node src/cli/signal.ts",
     "backtest": "node src/cli/backtest.ts",
-    "collect": "node src/cli/collect.ts"
+    "collect": "node src/cli/collect.ts",
+    "e2e": "node src/cli/devnet.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.99.0"
   }
 }
