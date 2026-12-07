@@ -1,6 +1,6 @@
-import { CoinGeckoClient } from "../data/coingecko.ts";
+﻿import { CoinGeckoClient } from "../data/coingecko.ts";
 import { WIF_ENVELOPE, WIF_MINT, checkEnvelope } from "../domain/envelope.ts";
-import { loadApiKey } from "./key.ts";
+import { loadApiKey } from "../data/key.ts";
 
 function pct(value: number): string {
   return `${value.toFixed(2)}%`;

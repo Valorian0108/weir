@@ -1,4 +1,4 @@
-.env
+﻿.env
 .env.*
 !.env.example
 node_modules/
@@ -6,9 +6,9 @@ node_modules/
 dist/
 build/
 target/
-data/
+/data/
 *.log
 .DS_Store
 .anchor/
 test-ledger/
-**/*.rs.bk
+**/*.rs.bk*.tsbuildinfo

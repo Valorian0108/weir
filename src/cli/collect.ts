@@ -1,8 +1,8 @@
-import { appendFileSync, mkdirSync } from "node:fs";
+﻿import { appendFileSync, mkdirSync } from "node:fs";
 import { CoinGeckoClient } from "../data/coingecko.ts";
 import { WIF_ENVELOPE, WIF_MINT } from "../domain/envelope.ts";
 import { aggregateDepth } from "../domain/trigger.ts";
-import { loadApiKey } from "./key.ts";
+import { loadApiKey } from "../data/key.ts";
 
 const intervalMs = Number(process.env.COLLECT_INTERVAL_MS ?? 30_000);
 const outPath = process.env.COLLECT_OUT ?? "data/depth.jsonl";

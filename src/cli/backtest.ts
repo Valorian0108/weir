@@ -1,9 +1,9 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+﻿import { mkdirSync, writeFileSync } from "node:fs";
 import { CoinGeckoClient } from "../data/coingecko.ts";
 import { WIF_ENVELOPE, WIF_MINT } from "../domain/envelope.ts";
 import { findDrawdowns, replayPriceStop } from "../backtest/replay.ts";
 import type { OhlcvPoint } from "../domain/types.ts";
-import { loadApiKey } from "./key.ts";
+import { loadApiKey } from "../data/key.ts";
 
 const MAIN_POOL = WIF_ENVELOPE.qualifyingPools[0];
 

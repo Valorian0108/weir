@@ -13,6 +13,7 @@ import { VaultClient } from "../chain/client.ts";
 import { OnChainExecutor, toMandateView } from "../chain/executor.ts";
 import { authorityPda, configPda, mandatePda } from "../chain/pdas.ts";
 import { PROGRAM_ID } from "../chain/program.ts";
+import { loadWallet } from "../chain/wallet.ts";
 import type { Envelope, MarketSnapshot, PoolSnapshot } from "../domain/types.ts";
 import { Keeper } from "../keeper/loop.ts";
 
@@ -68,22 +69,6 @@ function rpcUrl(): string {
     throw new Error("this build is devnet only; refusing a mainnet RPC without VAULT_ALLOW_MAINNET=1");
   }
   return url;
-}
-
-function walletPath(): string {
-  return (
-    process.env.VAULT_KEYPAIR_FILE ??
-    "\\\\wsl.localhost\\Ubuntu\\home\\user_realz\\krypt-solana\\keys\\owner.json"
-  );
-}
-
-function loadWallet(): Keypair {
-  const path = walletPath();
-  if (!existsSync(path)) {
-    throw new Error(`wallet keyfile not found at ${path}; set VAULT_KEYPAIR_FILE`);
-  }
-  const raw = JSON.parse(readFileSync(path, "utf8")) as number[];
-  return Keypair.fromSecretKey(Uint8Array.from(raw));
 }
 
 function loadRefuseOwner(): Keypair {
