@@ -1,10 +1,8 @@
 # Weir
 
-**Status: the hardened Weir program is live on devnet. Devnet only, test tokens, no real funds.**
+**Status: the hardened Weir program is live on devnet, for now. no real funds are involved.**
 
 Weir is a non-custodial stop order for Solana tokens. The holder keeps the token, approves a limited delegate, and a keeper sells to USDC when the on-chain price falls 20 percent from its high or the pool loses 30 percent of its depth. The program can only move the approved amount, only to the holder's USDC, only after the on-chain trigger, and only above the holder's floor.
-
-The product name is Weir. The feature noun is stop order.
 
 ![The Weir app](docs/screens/entry-1440.png)
 
@@ -209,9 +207,8 @@ Limits:
 
 - Devnet only. The test tokens are worth zero. No real funds.
 - The DEMO token is a devnet simulation, and its price drops once. The mainnet app will hide it.
-- The hosted keeper is not deployed yet.
 - The remaining adversarial items are the oracle confidence, future timestamp and divergence refusal tests, the pause decision and the wallet display review.
-- The independent audit, the legal memo, the multisig and the pilot are the mainnet gates. No mainnet and no real funds before them.
+
 
 The matrix and the open items are in [`docs/ADVERSARIAL-MATRIX.md`](docs/ADVERSARIAL-MATRIX.md).
 
