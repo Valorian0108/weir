@@ -119,15 +119,35 @@ function buildKeeper(
   });
 }
 
+async function readConfigWithRetry(
+  client: VaultClient,
+  attempts = 3,
+): Promise<ConfigAccount> {
+  let lastError: unknown = null;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await readConfig(client.connection);
+    } catch (error) {
+      lastError = error;
+      if (attempt < attempts) {
+        await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
+      }
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
 async function tick(client: VaultClient): Promise<void> {
   const snapshot = latestSnapshot();
-  markKeeperTick(snapshot?.fetchedAt);
   if (snapshot === null) {
+    markKeeperTick();
     appendKeeperLog("warn", "no market sample; is the collector running?");
     return;
   }
 
-  const config = await readConfig(client.connection);
+  const config = await readConfigWithRetry(client);
+  markKeeperTick(snapshot.fetchedAt);
+
   const wallets = Object.keys(readMandates());
   if (wallets.length === 0) {
     appendKeeperLog("info", "no armed mandate");
@@ -190,7 +210,12 @@ async function main(): Promise<void> {
   const once = process.argv.includes("--once");
   appendKeeperLog("info", `keeper started as ${keeper.publicKey.toBase58()}`);
   do {
-    await tick(client);
+    try {
+      await tick(client);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      appendKeeperLog("error", `keeper tick failed: ${message}`);
+    }
     if (once) {
       return;
     }

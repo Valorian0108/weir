@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": { "node": ">=24" },
   "description": "Non-custodial stop-loss and liquidity protection mandate for Solana tokens. Phase 1.",
   "scripts": {
     "dev": "next dev",
@@ -14,7 +15,12 @@
     "signal": "node src/cli/signal.ts",
     "backtest": "node src/cli/backtest.ts",
     "collect": "node src/cli/collect.ts",
-    "e2e": "node src/cli/devnet.ts"
+    "e2e": "node src/cli/devnet.ts",
+    "setup:devnet": "node --env-file=.env src/cli/setup.ts",
+    "smoke:devnet": "node --env-file=.env src/cli/smoke.ts",
+    "keeper:guard": "node --env-file=.env src/cli/keeper-guard.ts",
+    "setup:weir": "node --env-file=.env src/cli/setup-weir.ts",
+    "keeper:weir": "node --env-file=.env src/cli/keeper-weir.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
@@ -31,8 +37,11 @@
     "@solana/wallet-adapter-solflare": "^0.6.34",
     "@solana/web3.js": "^1.99.0",
     "buffer": "^6.0.3",
+    "lenis": "^1.3.30",
     "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }
 }
+
+

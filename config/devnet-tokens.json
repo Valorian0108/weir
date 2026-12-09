@@ -1,0 +1,87 @@
+{
+  "cluster": "devnet",
+  "program": "5cEnqoHFQU4FDKP5hUnqhAJDXFZ5SxW9qBYfFKBjRSqG",
+  "globalConfig": "EnRjd6nkyzm3KLeff1bwSoYWuTx6dSQSdD58VzDmVnhw",
+  "usdcMint": "FAMMPE1KqAqLNwRxU2sgVki6y2722L2VSpVDWpVcdifs",
+  "usdcDecimals": 6,
+  "tokens": [
+    {
+      "symbol": "WIF",
+      "name": "dogwifhat",
+      "realMint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+      "mint": "2bAwzESTb99ahWyMWdqdqp4bkzqvRL8NoveG4BQvbATT",
+      "tokenConfig": "A4GHuCRmmvoauYxv2qY3kGV7scFnvrZvt1iXqYKMhFJN",
+      "priceAccount": "9iNktuzMjMbRK5YYQBLuuJtfLxDwsd7SxJyuxFsDFNWJ",
+      "poolToken": "2sV1Lb6rnqbXG1vVyWFo8N6F7Bmd6Ja81iBHLdhh2v9P",
+      "poolUsdc": "ABS9ejaG8hLyeyvDoD3gXatdpFGkABGgByzHirD4iWhb",
+      "capUsdc": "1000000000",
+      "maxPriceAge": "60",
+      "demo": false
+    },
+    {
+      "symbol": "SOL",
+      "name": "Solana",
+      "realMint": "So11111111111111111111111111111111111111112",
+      "mint": "5NTdy2YmyNJWuJMpQXkchVEvSghSDFeknyXAAkifkuzs",
+      "tokenConfig": "D9EmYzY7LANb4Sv4SGmPRLpxpKxh4hQrxNDVvHxcWus8",
+      "priceAccount": "BH9EK7jAWjZXL4CMzbPkbocTPHZnoQbgw1MLmzKZa8SL",
+      "poolToken": "FNR2CKKV9rm7Hjgdm7FY8RK2GG6ABzKxh9jzhCiAmkNz",
+      "poolUsdc": "rgnvzsHg54jHFp9MDKYLoSMtG5UwRuSoQWGBEU4YqQC",
+      "capUsdc": "1000000000",
+      "maxPriceAge": "60",
+      "demo": false
+    },
+    {
+      "symbol": "BONK",
+      "name": "Bonk",
+      "realMint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "mint": "GH5vrq92SJ9ZEYgpa8RULYC3rgFkgQcb2tmAZjyWUFtk",
+      "tokenConfig": "7gK7KJmJdp6Vt4h8hnS9fZzjfCJtfKhpQhHrLihiTbsE",
+      "priceAccount": "8Mat3Vzwu8wSeiau4AinqVgLiK7mABZEDEmN7fhLf9HM",
+      "poolToken": "E6Vc6gSrCHWA8JDzxhasUcB66di7Qgv3LGapquJxTbdf",
+      "poolUsdc": "G6ehphB93C66ZsQ2uUoEShYoyjoUMg29DbpySrp19qfR",
+      "capUsdc": "1000000000",
+      "maxPriceAge": "60",
+      "demo": false
+    },
+    {
+      "symbol": "DOGE",
+      "name": "Dogecoin",
+      "realMint": "DoGEV7LASBkQbibMc5k5vKnTZoMg423GpJ5QtJEGfm7R",
+      "mint": "9vznLmEYCnugv9j9jyMHP9ub92uS4xEonxwLUQMEE7oH",
+      "tokenConfig": "GnkUWNAFLg8agVApscomL819wc7fmUyJc3VndKvKRdU2",
+      "priceAccount": "23633ebt5fR1RLgiWn3uT1MH1JQExoYLud8eTMXindQB",
+      "poolToken": "CwDodzcipa96gHYBiiwJs6b1N1N7CQSkXe2ahpULNz2v",
+      "poolUsdc": "5u4qSgW4wJHkFariSctTBJ3gVY1u2aR9pgrNEXn5JzAW",
+      "capUsdc": "1000000000",
+      "maxPriceAge": "60",
+      "demo": false
+    },
+    {
+      "symbol": "PEPE",
+      "name": "Pepe",
+      "realMint": "PEPEqnuuCDbBC89p1u9vpnP1KQ2oj1xTcQBsjt9X55m",
+      "mint": "7hgxQUpspc6a7ruTkL4ge2m36S6EXmsSdffu29NnL3nq",
+      "tokenConfig": "B1XoKaUBGRtx61jjTP7baRMkKzt9WQKNUkCBPvyZQQTR",
+      "priceAccount": "7zN4w2S1TVPhYBiBe6fYyJ4e6376VQZdeDMxMNSxjYRK",
+      "poolToken": "36F9Ber4UXqY5wkE2t61quK582Cz1hEYFexHyVv5j2pu",
+      "poolUsdc": "6s5d53cJMbHpzFKMNqRgLmXR1tgE7nv1UchfBai5xkbx",
+      "capUsdc": "1000000000",
+      "maxPriceAge": "60",
+      "demo": false
+    },
+    {
+      "symbol": "DEMO",
+      "name": "Demo token",
+      "realMint": "HDue1ACqidr5w9xyz2vUpB3FmTPiT2Z575Hm2A4JXYSM",
+      "mint": "HDue1ACqidr5w9xyz2vUpB3FmTPiT2Z575Hm2A4JXYSM",
+      "tokenConfig": "D9T1TsAaSRR2dbPGPWyaKXoDHYL6PEkuJT1k4eeQC77w",
+      "priceAccount": "6dgmgnucgb2qunsExKSqb5V4EHzooxLvQLTZFMVpGEcF",
+      "poolToken": "F9pDxWfUmKKZpjDPp8wGxw7Em1jnGrKCqveSpA226szz",
+      "poolUsdc": "D8zPeoMCCMJTMqwaBVsXwczLqGYE2Vs9DdBSqfg5QYHj",
+      "capUsdc": "1000000000",
+      "maxPriceAge": "60",
+      "demo": true
+    }
+  ]
+}

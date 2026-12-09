@@ -8,6 +8,9 @@ skip-lint = false
 
 [programs.localnet]
 vault = "DabC6gdyG8uQokigNeu9DrdwPUxENJryQBwqN8UTzdbp"
+guard = "5cEnqoHFQU4FDKP5hUnqhAJDXFZ5SxW9qBYfFKBjRSqG"
+weir = "FptVPSoCZAes8hqZxa7bjByth7NvPoXkQzeCSqViYR5H"
+mock_jupiter = "DXLTW681dS8kpXf5Gtrhfq4jxaia3Vhtkt18R5ndxsLx"
 
 [provider]
 cluster = "localnet"

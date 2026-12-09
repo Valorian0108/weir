@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.keys/
+data/
+logs/
+node_modules/
+.next/
+target/
+programs/weir/tests/fixtures/programs/
+*.log

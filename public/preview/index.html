@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en" data-state="watching">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Protection, visual preview</title>
+    <link rel="stylesheet" href="preview.css">
+  </head>
+  <body>
+    <div class="preview-bar">
+      <div class="preview-bar-inner">
+        <div class="preview-left">
+          <span class="preview-kicker">Visual preview, static</span>
+          <span class="preview-note">Signal: a real 7 Dec snapshot. Receipt: the real devnet run. Failure: a design example. The name is a placeholder.</span>
+        </div>
+        <div class="preview-states" role="group" aria-label="Preview state">
+          <button type="button" data-set="no-wallet" aria-pressed="false">No wallet</button>
+          <button type="button" data-set="ready" aria-pressed="false">Ready</button>
+          <button type="button" data-set="watching" class="is-active" aria-pressed="true">Watching</button>
+          <button type="button" data-set="receipt" aria-pressed="false">Receipt</button>
+          <button type="button" data-set="failure" aria-pressed="false">Failure</button>
+        </div>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">Protection</div>
+        <div class="topbar-right">
+          <span class="network"><span class="network-dot"></span>Devnet</span>
+          <button class="btn btn-secondary wallet-btn" type="button">
+            <span class="when-disconnected">Select wallet</span>
+            <span class="when-connected">74Ba...Us3</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="page-head">
+        <div class="state-block state-no-wallet">
+          <div class="head-copy">
+            <h1>A stop you can revoke.</h1>
+            <p>Connect a wallet to set up protection. You keep the token until the rule fires.</p>
+          </div>
+          <div class="head-status">
+            <span class="status-capsule glass"><span class="dot dot-muted"></span>Not connected</span>
+            <span class="head-meta">The WIF signal is a real snapshot</span>
+          </div>
+        </div>
+
+        <div class="state-block state-ready">
+          <div class="head-copy">
+            <h1>Ready to protect.</h1>
+            <p>Set the amount and the rule. The program can only move what you approve.</p>
+          </div>
+          <div class="head-status">
+            <span class="status-capsule glass"><span class="dot dot-muted"></span>Ready</span>
+            <span class="head-meta">Wallet connected</span>
+          </div>
+        </div>
+
+        <div class="state-block state-watching">
+          <div class="head-copy">
+            <h1>Watching WIF.</h1>
+            <p>The keeper checks every 30 seconds. Two checks confirm a breach. You can revoke at any time.</p>
+          </div>
+          <div class="head-status">
+            <span class="status-capsule glass"><span class="dot dot-green"></span>Keeper online</span>
+            <span class="head-meta">last check 13:25</span>
+          </div>
+        </div>
+
+        <div class="state-block state-receipt">
+          <div class="head-copy">
+            <h1>Exited.</h1>
+            <p>The protection sold the approved amount. The receipt is the proof.</p>
+          </div>
+          <div class="head-status">
+            <span class="status-capsule glass"><span class="dot dot-green"></span>Exited</span>
+            <span class="head-meta">slot 530,443,662</span>
+          </div>
+        </div>
+
+        <div class="state-block state-failure">
+          <div class="head-copy">
+            <h1>Stopped after one tranche.</h1>
+            <p>The second quote missed the cap. The rest is still in your wallet.</p>
+          </div>
+          <div class="head-status">
+            <span class="status-capsule glass"><span class="dot dot-red"></span>Stopped</span>
+            <span class="head-meta">2,500 TEST still held</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section class="deck protection-deck">
+          <div class="state-block state-no-wallet">
+            <div class="card-head">
+              <span class="eyebrow">Your protection</span>
+              <span class="tag tag-neutral">Not armed</span>
+            </div>
+            <p class="lede">The program sells the amount you approve if the token falls too far or its pool drains. You keep the token until then.</p>
+            <p class="hint">You approve a limited amount. The program can only sell that amount and send the USDC back to you.</p>
+            <button class="btn btn-primary btn-full" type="button">Connect a wallet</button>
+            <p class="boundary">Devnet test asset. The signal is a real WIF snapshot.</p>
+          </div>
+
+          <div class="state-block state-ready">
+            <div class="card-head">
+              <span class="eyebrow">Your protection</span>
+              <span class="tag tag-neutral">Not armed</span>
+            </div>
+            <div class="form">
+              <label class="field field-full">
+                <span class="field-label">Amount</span>
+                <div class="input-row">
+                  <input class="input input-amount" value="5000" aria-label="Amount in test tokens">
+                  <span class="suffix">TEST</span>
+                  <button class="text-link" type="button">Max</button>
+                </div>
+                <span class="field-hint">Max 5,000 TEST. The cap is 10,000 TEST.</span>
+              </label>
+              <button class="text-link faucet-link" type="button">Need test tokens? Get 5,000 test TEST</button>
+
+              <div class="form-grid">
+                <label class="field">
+                  <span class="field-label">Stop</span>
+                  <div class="input-row"><input class="input" value="20" aria-label="Trailing stop percent"><span class="suffix">%</span></div>
+                  <span class="field-hint">from the high since arming</span>
+                </label>
+                <label class="field">
+                  <span class="field-label">Liquidity</span>
+                  <div class="input-row"><input class="input" value="30" aria-label="Liquidity drop percent"><span class="suffix">%</span></div>
+                  <span class="field-hint">drop in the qualifying pools</span>
+                </label>
+                <label class="field">
+                  <span class="field-label">Slippage</span>
+                  <div class="input-row"><input class="input" value="5" aria-label="Maximum slippage percent"><span class="suffix">%</span></div>
+                  <span class="field-hint">the floor the program enforces</span>
+                </label>
+                <label class="field">
+                  <span class="field-label">Expiry</span>
+                  <div class="input-row"><input class="input" value="7" aria-label="Expiry in days"><span class="suffix">days</span></div>
+                  <span class="field-hint">14 Dec 2026</span>
+                </label>
+              </div>
+
+              <div class="form-grid form-grid-3">
+                <label class="field">
+                  <span class="field-label">Tranches</span>
+                  <select class="input select" aria-label="Exit tranches"><option>1</option><option selected>2</option><option>4</option></select>
+                </label>
+                <label class="field">
+                  <span class="field-label">Route</span>
+                  <select class="input select" aria-label="Exit route"><option selected>Direct</option><option>SOL first</option></select>
+                </label>
+                <label class="field">
+                  <span class="field-label">Max fee</span>
+                  <div class="input-row"><input class="input" value="0.001" aria-label="Maximum priority fee"><span class="suffix">SOL</span></div>
+                </label>
+              </div>
+
+              <div class="limits">
+                <p>The program can move at most <strong>5,000 TEST</strong>. It can only send it to the mock pool and send USDC back to this wallet.</p>
+                <p>Cap 10,000 TEST. Expires 14 Dec 2026.</p>
+              </div>
+
+              <button class="btn btn-primary btn-full" type="button">Arm protection</button>
+              <p class="boundary">Devnet test asset. The signal is a real WIF snapshot.</p>
+            </div>
+          </div>
+
+          <div class="state-block state-watching">
+            <div class="card-head">
+              <span class="eyebrow">Your protection</span>
+              <span class="tag tag-watching">Watching</span>
+            </div>
+            <div class="amount">5,000.00<span class="amount-unit">TEST</span></div>
+            <p class="lede">The program can move up to 5,000.00 TEST, and only to the mock pool. The USDC returns to this wallet.</p>
+
+            <div class="rule-grid">
+              <div class="rule"><div class="rule-label">Stop</div><div class="rule-value">20%</div><div class="rule-note">trailing</div></div>
+              <div class="rule"><div class="rule-label">Liquidity</div><div class="rule-value">30%</div><div class="rule-note">drop</div></div>
+              <div class="rule"><div class="rule-label">Slippage</div><div class="rule-value">5%</div><div class="rule-note">floor</div></div>
+              <div class="rule"><div class="rule-label">Expires</div><div class="rule-value rule-date">14 Dec 2026</div><div class="rule-note">12:10</div></div>
+            </div>
+
+            <div class="exit-strip">
+              <div class="exit-label">If the stop fires</div>
+              <div class="exit-items">
+                <div><span>Tranches</span><strong>2</strong></div>
+                <div><span>Route</span><strong>Direct</strong></div>
+                <div><span>Max slippage</span><strong>5%</strong></div>
+                <div><span>Max fee</span><strong>0.001 SOL</strong></div>
+              </div>
+            </div>
+
+            <div class="detail-grid">
+              <div class="detail"><span class="detail-label">Approved to</span><span class="detail-value mono">7Bmo...T7T1</span></div>
+              <div class="detail"><span class="detail-label">Approved amount</span><span class="detail-value mono">5,000.00 TEST</span></div>
+              <div class="detail"><span class="detail-label">Protection</span><span class="detail-value mono">7Hhg...yVuh</span></div>
+              <div class="detail"><span class="detail-label">Created</span><span class="detail-value">7 Dec 2026, 12:10</span></div>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-secondary" type="button">Test the exit</button>
+              <button class="text-link text-danger" type="button">Revoke</button>
+            </div>
+            <p class="fineprint">The test runs the keeper on a scripted drop. The devnet execution is real.</p>
+            <p class="boundary">Devnet test asset. The signal is a real WIF snapshot.</p>
+          </div>
+
+          <div class="state-block state-receipt">
+            <div class="card-head">
+              <span class="eyebrow">Your protection</span>
+              <span class="tag tag-exited">Exited</span>
+            </div>
+            <div class="amount">5,000.00<span class="amount-unit">TEST</span></div>
+            <p class="lede">The protection sold the approved amount. The USDC is in your wallet.</p>
+
+            <div class="rule-grid">
+              <div class="rule"><div class="rule-label">Stop</div><div class="rule-value">20%</div><div class="rule-note">trailing</div></div>
+              <div class="rule"><div class="rule-label">Liquidity</div><div class="rule-value">30%</div><div class="rule-note">drop</div></div>
+              <div class="rule"><div class="rule-label">Slippage</div><div class="rule-value">5%</div><div class="rule-note">floor</div></div>
+              <div class="rule"><div class="rule-label">Expires</div><div class="rule-value rule-date">14 Dec 2026</div><div class="rule-note">12:10</div></div>
+            </div>
+
+            <div class="exit-strip">
+              <div class="exit-label">The exit that ran</div>
+              <div class="exit-items">
+                <div><span>Tranches</span><strong>1</strong></div>
+                <div><span>Route</span><strong>Direct</strong></div>
+                <div><span>Slippage</span><strong>5%</strong></div>
+                <div><span>Source</span><strong>Rehearsal</strong></div>
+              </div>
+            </div>
+
+            <div class="detail-grid">
+              <div class="detail"><span class="detail-label">Approved to</span><span class="detail-value mono">7Bmo...T7T1</span></div>
+              <div class="detail"><span class="detail-label">Approved amount</span><span class="detail-value mono">5,000.00 TEST</span></div>
+              <div class="detail"><span class="detail-label">Protection</span><span class="detail-value mono">7Hhg...yVuh</span></div>
+              <div class="detail"><span class="detail-label">Created</span><span class="detail-value">7 Dec 2026, 12:10</span></div>
+            </div>
+
+            <p class="hint">This devnet account cannot set up a second protection for the same token. Use another wallet.</p>
+            <p class="boundary">Devnet test asset. The signal is a real WIF snapshot.</p>
+          </div>
+
+          <div class="state-block state-failure">
+            <div class="card-head">
+              <span class="eyebrow">Your protection</span>
+              <span class="tag tag-stopped">Stopped</span>
+            </div>
+            <div class="amount">5,000.00<span class="amount-unit">TEST</span></div>
+            <p class="lede">2,500 TEST sold, 2,500 TEST still in your wallet. The second quote missed the cap.</p>
+
+            <div class="rule-grid">
+              <div class="rule"><div class="rule-label">Stop</div><div class="rule-value">20%</div><div class="rule-note">trailing</div></div>
+              <div class="rule"><div class="rule-label">Liquidity</div><div class="rule-value">30%</div><div class="rule-note">drop</div></div>
+              <div class="rule"><div class="rule-label">Slippage</div><div class="rule-value">5%</div><div class="rule-note">floor</div></div>
+              <div class="rule"><div class="rule-label">Expires</div><div class="rule-value rule-date">14 Dec 2026</div><div class="rule-note">12:10</div></div>
+            </div>
+
+            <div class="exit-strip">
+              <div class="exit-label">Stopped after</div>
+              <div class="exit-items">
+                <div><span>Tranches</span><strong>1 of 2</strong></div>
+                <div><span>Route</span><strong>Direct</strong></div>
+                <div><span>Quote</span><strong>9.2% below cap</strong></div>
+                <div><span>Remaining</span><strong>2,500 TEST</strong></div>
+              </div>
+            </div>
+
+            <div class="detail-grid">
+              <div class="detail"><span class="detail-label">Approved to</span><span class="detail-value mono">7Bmo...T7T1</span></div>
+              <div class="detail"><span class="detail-label">Approved amount</span><span class="detail-value mono">5,000.00 TEST</span></div>
+              <div class="detail"><span class="detail-label">Protection</span><span class="detail-value mono">7Hhg...yVuh</span></div>
+              <div class="detail"><span class="detail-label">Remaining</span><span class="detail-value mono">2,500.00 TEST</span></div>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Retry the exit</button>
+              <button class="text-link text-danger" type="button">Revoke</button>
+            </div>
+            <p class="fineprint">The keeper retries automatically. This button runs the exit again for the remaining amount.</p>
+            <p class="boundary">Devnet test asset. The signal is a real WIF snapshot.</p>
+          </div>
+        </section>
+
+        <section class="deck signal-deck">
+          <div class="card-head">
+            <span class="eyebrow">WIF signal</span>
+            <span class="tag tag-neutral">Snapshot</span>
+          </div>
+          <div class="price">$0.1249</div>
+          <svg class="spark" viewBox="0 0 320 44" preserveAspectRatio="none" role="img" aria-label="WIF price over the recent samples">
+            <polyline class="spark-line" points=""></polyline>
+            <circle class="spark-dot" cx="0" cy="0" r="2.5"></circle>
+          </svg>
+
+          <div class="signal-stats">
+            <div class="stat">
+              <div class="stat-label">24h high</div>
+              <div class="stat-value">$0.1331</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Drawdown</div>
+              <div class="stat-value">6.1%</div>
+              <div class="bar"><span class="bar-fill" style="width:12.2%"></span><span class="bar-stop" style="left:40%"></span></div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Pool depth</div>
+              <div class="stat-value">$3.61M</div>
+              <div class="stat-note">2 qualifying pools</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">15m depth drop</div>
+              <div class="stat-value">0.4%</div>
+              <div class="bar"><span class="bar-fill" style="width:0.7%"></span><span class="bar-stop" style="left:50%"></span></div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Max position</div>
+              <div class="stat-value">$4,485</div>
+              <div class="stat-note">5% of $89,691</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Envelope</div>
+              <div class="stat-value">Inside</div>
+              <div class="stat-note">WIF is supported</div>
+            </div>
+          </div>
+
+          <p class="signal-foot"><span>Data by Coingecko API</span><span>sample 7 Dec 2026, 13:25</span></p>
+        </section>
+      </div>
+
+      <section class="deck receipt-deck">
+        <div class="card-head">
+          <span class="eyebrow">Exit receipt</span>
+          <span class="tag tag-watching">Rehearsal</span>
+        </div>
+        <div class="receipt-grid">
+          <div class="receipt-item"><div class="stat-label">Sold</div><div class="receipt-number">5,000.00<span class="receipt-unit">TEST</span></div></div>
+          <div class="receipt-item"><div class="stat-label">Received</div><div class="receipt-number receipt-pass">5,000.00<span class="receipt-unit">USDC</span></div></div>
+          <div class="receipt-item"><div class="stat-label">Minimum</div><div class="receipt-number">4,750.00<span class="receipt-unit">USDC</span></div></div>
+          <div class="receipt-item"><div class="stat-label">Slot</div><div class="receipt-number">530,443,662</div></div>
+          <div class="receipt-item"><div class="stat-label">Event time</div><div class="receipt-value">7 Dec 2026, 12:13</div></div>
+          <div class="receipt-item"><div class="stat-label">Status</div><div class="receipt-value receipt-pass">Exited</div></div>
+        </div>
+        <div class="receipt-balances">
+          <div class="receipt-balance"><span class="detail-label">TEST balance</span><span class="mono">5,000.00 to 0.00</span></div>
+          <div class="receipt-balance"><span class="detail-label">USDC balance</span><span class="mono">0.00 to 5,000.00</span></div>
+        </div>
+        <p class="receipt-note">Read from the program's ExitExecuted event. The balances are test assets.</p>
+        <p class="fineprint">The drop was scripted. The devnet execution and the receipt are real.</p>
+        <div class="receipt-links">
+          <a href="https://explorer.solana.com/tx/nw3iBbDaUHNCZLDfkS2Vtdtm9gWhxu9Y9mPprDABnPJA19rde9eJLYsMLsJmmRoxUgWAri8P5r6G6qgAVX1npUC?cluster=devnet" target="_blank" rel="noreferrer">Transaction nw3i...nPUC</a>
+          <a href="https://explorer.solana.com/address/7HhgEZtyUEncnSsFPsViwgMiyJefg8vdvKuUKUANyVuh?cluster=devnet" target="_blank" rel="noreferrer">Protection 7Hhg...yVuh</a>
+        </div>
+      </section>
+
+      <section class="deck failure-deck">
+        <div class="failure-mark">Design example, not a chain event</div>
+        <h2>Stopped after one tranche.</h2>
+        <p>The second quote was 9.2% below your cap. The keeper stopped before the second fill.</p>
+        <div class="failure-figures">
+          <div><span>Sold</span><strong>2,500 TEST</strong></div>
+          <div><span>Still held</span><strong>2,500 TEST</strong></div>
+          <div><span>Received</span><strong>2,500 USDC</strong></div>
+        </div>
+        <p class="fineprint">The retry action appears only when the keeper stops and tokens remain. The automatic retry is separate.</p>
+      </section>
+
+      <section class="deck keeper-deck">
+        <div class="card-head">
+          <span class="eyebrow">Keeper</span>
+          <span class="tag tag-exited">Online</span>
+        </div>
+        <p class="keeper-sub">Last check 13:25. Two checks confirm a breach.</p>
+
+        <div class="log log-watching">
+          <div class="log-row"><span class="log-time">13:22:06</span><span class="log-dot dot-green"></span><span class="log-message">watching: drawdown 1.12%, depth drop 0.46%</span></div>
+          <div class="log-row"><span class="log-time">13:22:37</span><span class="log-dot dot-green"></span><span class="log-message">watching: drawdown 1.14%, depth drop 0.46%</span></div>
+          <div class="log-row"><span class="log-time">13:23:08</span><span class="log-dot dot-green"></span><span class="log-message">watching: drawdown 1.14%, depth drop 0.48%</span></div>
+          <div class="log-row"><span class="log-time">13:23:40</span><span class="log-dot dot-green"></span><span class="log-message">watching: drawdown 1.22%, depth drop 0.48%</span></div>
+          <div class="log-row"><span class="log-time">13:24:11</span><span class="log-dot dot-green"></span><span class="log-message">watching: drawdown 1.24%, depth drop 0.52%</span></div>
+          <div class="log-row"><span class="log-time">13:24:42</span><span class="log-dot dot-green"></span><span class="log-message">watching: drawdown 1.24%, depth drop 0.52%</span></div>
+          <div class="log-row"><span class="log-time">13:25:13</span><span class="log-dot dot-green"></span><span class="log-message">watching: drawdown 1.24%, depth drop 0.53%</span></div>
+          <div class="log-row"><span class="log-time">13:25:44</span><span class="log-dot dot-green"></span><span class="log-message">watching: drawdown 1.24%, depth drop 0.53%</span></div>
+        </div>
+
+        <div class="log log-receipt">
+          <div class="log-row"><span class="log-time">12:13:53</span><span class="log-dot dot-amber"></span><span class="log-message">trigger: trailing_stop; min out 4,750</span></div>
+          <div class="log-row"><span class="log-time">12:13:53</span><span class="log-dot dot-green"></span><span class="log-message">exit submitted: nw3i...nPUC</span></div>
+          <div class="log-row"><span class="log-time">12:13:55</span><span class="log-dot dot-green"></span><span class="log-message">receipt read from slot 530,443,662</span></div>
+          <div class="log-row"><span class="log-time">12:12:55</span><span class="log-dot dot-green"></span><span class="log-message">watching: drawdown 30.00%, depth drop 0.00%</span></div>
+          <div class="log-row"><span class="log-time">12:12:55</span><span class="log-dot dot-green"></span><span class="log-message">watching: drawdown 30.00%, depth drop 0.00%</span></div>
+          <div class="log-row"><span class="log-time">12:12:54</span><span class="log-dot dot-green"></span><span class="log-message">keeper started</span></div>
+        </div>
+
+        <div class="log log-failure">
+          <div class="log-row"><span class="log-time">13:26:03</span><span class="log-dot dot-amber"></span><span class="log-message">trigger: trailing_stop; min out 4,750</span></div>
+          <div class="log-row"><span class="log-time">13:26:04</span><span class="log-dot dot-green"></span><span class="log-message">tranche 1: 2,500 TEST sold</span></div>
+          <div class="log-row"><span class="log-time">13:26:05</span><span class="log-dot dot-red"></span><span class="log-message">tranche 2: quote 9.2% below the cap; stopped</span></div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Data by Coingecko API</span>
+        <a href="https://explorer.solana.com/address/DabC6gdyG8uQokigNeu9DrdwPUxENJryQBwqN8UTzdbp?cluster=devnet" target="_blank" rel="noreferrer">Program DabC...zdbp</a>
+      </footer>
+    </main>
+
+    <script src="preview.js"></script>
+  </body>
+</html>

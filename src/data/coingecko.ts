@@ -185,4 +185,34 @@ export class CoinGeckoClient {
     );
     return parseOhlcv(payload);
   }
+
+  async getTokenOhlcv(
+    mint: string,
+    timeframe: "minute" | "hour" | "day" | "second",
+    aggregate: number,
+    limit: number,
+    beforeTimestamp?: number,
+  ): Promise<OhlcvPoint[]> {
+    if (!MINT_PATTERN.test(mint)) {
+      throw new Error("mint must be a base58 Solana address");
+    }
+    if (!Number.isInteger(limit) || limit < 1 || limit > 1000) {
+      throw new Error("limit must be an integer between 1 and 1000");
+    }
+    const params = new URLSearchParams({
+      aggregate: String(aggregate),
+      limit: String(limit),
+      currency: "usd",
+    });
+    if (beforeTimestamp !== undefined) {
+      if (!Number.isInteger(beforeTimestamp) || beforeTimestamp <= 0) {
+        throw new Error("beforeTimestamp must be a positive integer");
+      }
+      params.set("before_timestamp", String(beforeTimestamp));
+    }
+    const payload = await this.get(
+      `onchain/networks/solana/tokens/${mint}/ohlcv/${timeframe}?${params.toString()}`,
+    );
+    return parseOhlcv(payload);
+  }
 }

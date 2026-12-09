@@ -1,4 +1,4 @@
-﻿.env
+.env
 .env.*
 !.env.example
 node_modules/
@@ -13,3 +13,7 @@ target/
 test-ledger/
 **/*.rs.bk
 *.tsbuildinfo
+.keys/
+programs/weir/tests/fixtures/programs/
+
+logs/

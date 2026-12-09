@@ -1,0 +1,40 @@
+[package]
+name = "weir"
+version = "0.1.0"
+description = "Weir: non-custodial stop orders with an on-chain high on Solana"
+edition.workspace = true
+rust-version = "1.95.0"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "weir"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = "1.2.2"
+anchor-spl = { version = "1.2.2", features = ["token"] }
+bytemuck = { version = "1.17", features = ["derive", "min_const_generics"] }
+uint = "0.10"
+
+[dev-dependencies]
+litesvm = "0.15.0"
+solana-message = "4"
+solana-transaction = "4"
+solana-signer = "3"
+solana-keypair = "3"
+solana-account = "4.3"
+serde_json = "1"
+base64 = "0.22"
+mock-jupiter = { path = "../mock-jupiter", features = ["no-entrypoint"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
