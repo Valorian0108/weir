@@ -251,6 +251,6 @@ export async function readGuardState(wallet?: string): Promise<GuardStateView> {
       lastTick: keeper.lastTick,
       tokens: keeper.tokens,
     },
-    attribution: "Five prices by Coingecko API. DEMO is a simulation.",
+    attribution: "Data by Coingecko API",
   };
 }

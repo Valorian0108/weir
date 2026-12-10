@@ -181,6 +181,6 @@ export async function readWeirState(wallet?: string): Promise<GuardStateView> {
       expiryDays: WEIR_RULES.expiryDays,
     },
     keeper,
-    attribution: "Five prices by Coingecko API. DEMO is a simulation. Exits run on the Weir program.",
+    attribution: "Data by Coingecko API",
   };
 }
