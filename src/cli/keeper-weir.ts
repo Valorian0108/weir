@@ -27,6 +27,7 @@ interface KeeperToken {
   route: "testPool" | "jupiter";
   primary: "pyth" | "dex" | "scripted";
   tokenDecimals: number;
+  minSamples: number;
   poolUsdc: string;
 }
 
@@ -119,7 +120,11 @@ async function observeToken(
       .catch(() => null);
     const poolUsdc = balance === null ? 0n : BigInt(balance.value.amount);
     depthUsd = poolUsdc * 1_000n;
-    await client.observePrice(mint, priceUsd, depthUsd);
+    if (info.minSamples > 1) {
+      await client.observePriceBatch(mint, priceUsd, depthUsd, info.minSamples);
+    } else {
+      await client.observePrice(mint, priceUsd, depthUsd);
+    }
   } else {
     await client.observePrice(mint, 0n, 0n);
   }
@@ -240,6 +245,7 @@ async function tick(
         route: tokenConfig.route,
         primary: tokenConfig.primary,
         tokenDecimals: tokenConfig.tokenDecimals,
+        minSamples: tokenConfig.minSamples,
         poolUsdc: token.poolUsdc,
       };
       const reading = await observeToken(client, token, info);

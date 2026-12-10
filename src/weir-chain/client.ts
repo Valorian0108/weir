@@ -1,4 +1,5 @@
 import {
+  ComputeBudgetProgram,
   Connection,
   Keypair,
   PublicKey,
@@ -303,6 +304,30 @@ export class WeirClient {
       depthUsd,
     );
     return this.send([instruction]);
+  }
+
+  async observePriceBatch(
+    mint: PublicKey,
+    priceUsd: bigint,
+    depthUsd: bigint,
+    count: number,
+  ): Promise<string> {
+    const payer = this.requirePayer();
+    const instruction = observePriceInstruction(
+      {
+        payer: payer.publicKey,
+        config: this.configAddress,
+        tokenConfig: tokenConfigPda(mint, this.programId)[0],
+        history: historyPda(mint, this.programId)[0],
+      },
+      priceUsd,
+      depthUsd,
+    );
+    const instructions = [
+      ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }),
+      ...Array.from({ length: Math.max(1, count) }, () => instruction),
+    ];
+    return this.send(instructions);
   }
 
   async syncMandates(mint: PublicKey, mandates: PublicKey[]): Promise<string> {
