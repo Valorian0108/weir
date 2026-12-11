@@ -15,6 +15,8 @@ import { getMarketFor } from "../server/guard/market.ts";
 import { advanceDemo, resetDemo } from "../server/guard/demo.ts";
 import { sendAlert } from "../server/weir/alerts.ts";
 import { readManualPrice, clearManualPrice } from "../server/weir/manual.ts";
+import { WEIR_PRICE_DECIMALS, WEIR_USDC_DECIMALS } from "../server/weir/config.ts";
+import { appendWeirActivity, writeWeirReceipt } from "../server/weir/store.ts";
 
 const STATE_PATH = join(process.cwd(), "data", "weir-keeper.json");
 const POLL_MS = 30_000;
@@ -322,6 +324,31 @@ async function tick(
             };
             console.log(`sold ${token.symbol} for ${current.owner.toBase58()} in ${signature}`);
             void sendAlert(`sold ${token.symbol} for ${current.owner.toBase58()} in ${signature}`);
+            try {
+              const receipt = await client.getReceipt(signature);
+              const sold = Number(receipt.receipt.amountIn) / 10 ** WEIR_USDC_DECIMALS;
+              const usdc = Number(receipt.receipt.netUsdc) / 10 ** WEIR_USDC_DECIMALS;
+              const exitPrice = Number(receipt.receipt.twapUsd) / 10 ** WEIR_PRICE_DECIMALS;
+              writeWeirReceipt({
+                owner: current.owner.toBase58(),
+                mint,
+                amountIn: receipt.receipt.amountIn.toString(),
+                amountOut: receipt.receipt.netUsdc.toString(),
+                price: receipt.receipt.twapUsd.toString(),
+                triggerPrice: current.sellPriceUsd.toString(),
+                exponent: -WEIR_PRICE_DECIMALS,
+                publishTime: receipt.receipt.timestamp.toString(),
+                timestamp: receipt.receipt.timestamp.toString(),
+                signature,
+                slot: receipt.slot,
+              });
+              appendWeirActivity(
+                mint,
+                `Sold ${sold.toLocaleString("en-US")} ${token.symbol} for ${usdc.toFixed(2)} USDC at $${exitPrice}.`,
+              );
+            } catch (error) {
+              console.log(`receipt ${signature} failed: ${messageOf(error)}`);
+            }
           }
         } catch (error) {
           console.log(`sale ${token.symbol} ${key} failed: ${messageOf(error)}`);
