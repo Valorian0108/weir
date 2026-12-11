@@ -14,7 +14,7 @@ import { assertDevnet, connection } from "../server/config.ts";
 import { getMarketFor } from "../server/guard/market.ts";
 import { advanceDemo, resetDemo } from "../server/guard/demo.ts";
 import { sendAlert } from "../server/weir/alerts.ts";
-import { readManualPrice } from "../server/weir/manual.ts";
+import { readManualPrice, clearManualPrice } from "../server/weir/manual.ts";
 
 const STATE_PATH = join(process.cwd(), "data", "weir-keeper.json");
 const POLL_MS = 30_000;
@@ -238,8 +238,11 @@ async function tick(
   const now = new Date().toISOString();
   const orderGroups = await scanOrders(client);
   for (const token of tokens.values()) {
-    if (token.demo === true && (orderGroups.get(token.mint)?.length ?? 0) === 0) {
-      resetDemo(now);
+    if ((orderGroups.get(token.mint)?.length ?? 0) === 0) {
+      clearManualPrice(token.mint);
+      if (token.demo === true) {
+        resetDemo(now);
+      }
     }
   }
   const activeMints = new Set([...orderGroups.keys(), ...tokens.keys()]);
