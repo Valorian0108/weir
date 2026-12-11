@@ -4,7 +4,7 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { Transaction } from "@solana/web3.js";
 import { Buffer } from "buffer";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import type { GuardStateView, GuardTokenView } from "../../src/server/guard/state.ts";
@@ -1126,12 +1126,23 @@ export function GuardApp({ apiBase = "/api/guard" }: { apiBase?: string }) {
   }, [selected]);
 
   const token = state?.tokens.find((entry) => entry.symbol === selected) ?? null;
+  const lastAmountToken = useRef<string | null>(null);
 
   useEffect(() => {
-    if (token !== null && amount === "" && token.priceUsd > 0) {
-      setAmount(String(Math.max(1, Math.floor(500 / token.priceUsd))));
+    if (token === null) {
+      lastAmountToken.current = null;
+      return;
     }
-  }, [token, amount]);
+    if (token.symbol === lastAmountToken.current) {
+      return;
+    }
+    lastAmountToken.current = token.symbol;
+    if (token.priceUsd > 0) {
+      setAmount(String(Math.max(1, Math.floor(500 / token.priceUsd))));
+    } else {
+      setAmount("");
+    }
+  }, [token]);
 
   const rules =
     state?.rules ?? { stopPercent: 20, liquidityPercent: 30, slippagePercent: 5, expiryDays: 7 };
