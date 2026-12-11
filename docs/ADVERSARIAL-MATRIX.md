@@ -153,5 +153,7 @@ An instruction-level test now runs the real WIF Pyth account, the real WIF/SOL p
 2. **The pause decision, F3.** The `paused` field is checked but no instruction can set it. The kill switch today is the keeper stop plus the holder revoke. The owner must decide whether to add a pause instruction, likely behind the multisig, or document the keeper stop as the kill switch. This is a program change and a redeploy.
 3. **The client review, H4.** The wallet must show the real accounts and the real destination before signing. The transaction builder is tested, the wallet display is a review item.
 4. **The upgrade authority, F6.** The single key is the critical centralization. The multisig is required before mainnet.
+5. **The devnet manual price route.** `POST /api/weir/devnet` trusts the `wallet` field without a signature. Anyone who knows an active order can move the shared scripted price and sell every order on that token. The route is devnet only, the source must be scripted, and the mainnet UI hides the buttons, so the residual is test tokens only. A signed nonce is required before this pattern carries any value.
+6. **The devnet TWAP window.** The keeper writes ten samples per token in one transaction, so the ring covers about three or four ticks instead of 300 seconds. The manual route flushes forty samples to make a drop move at once. Mainnet needs one observation per token per tick, or a larger ring, so `twap_valid` really means a five minute average.
 
 The rest of the matrix is either covered or an accepted residual with the reason in the table.
