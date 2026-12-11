@@ -1,8 +1,9 @@
 import { PublicKey } from "@solana/web3.js";
+import { mintTo, transfer } from "@solana/spl-token";
 
 import { loadKeypair } from "../../cli/env.ts";
 import { WeirClient } from "../../weir-chain/client.ts";
-import { loadWeirDevnetFile } from "../../weir-chain/devnet.ts";
+import { loadWeirDevnetFile, type WeirDevnetFile, type WeirDevnetToken } from "../../weir-chain/devnet.ts";
 import { mandatePda } from "../../weir-chain/pdas.ts";
 import { assertDevnet, connection } from "../config.ts";
 import { resetDemo, setDemoPrice } from "../guard/demo.ts";
@@ -10,6 +11,40 @@ import { getMarketFor } from "../guard/market.ts";
 import { clearManualPrice, setManualPrice } from "./manual.ts";
 
 export type DevnetPriceAction = "drop" | "reset";
+
+const TARGET_POOL_USDC = 5_000n * 1_000_000n;
+const BATCH_SIZE = 10;
+
+async function ensurePoolDepth(
+  conn: ReturnType<typeof connection>,
+  keeper: ReturnType<typeof loadKeypair>,
+  file: WeirDevnetFile,
+  token: WeirDevnetToken,
+): Promise<void> {
+  const pool = new PublicKey(token.poolUsdc);
+  const current = BigInt(
+    (await conn.getTokenAccountBalance(pool, "confirmed")).value.amount,
+  );
+  if (current >= TARGET_POOL_USDC) {
+    return;
+  }
+  const need = TARGET_POOL_USDC - current;
+  const treasury = new PublicKey(file.treasury);
+  const treasuryBalance = BigInt(
+    (await conn.getTokenAccountBalance(treasury, "confirmed")).value.amount,
+  );
+  if (treasuryBalance < need) {
+    await mintTo(
+      conn,
+      keeper,
+      new PublicKey(file.usdcMint),
+      treasury,
+      keeper,
+      need - treasuryBalance + TARGET_POOL_USDC,
+    );
+  }
+  await transfer(conn, keeper, treasury, pool, keeper, need);
+}
 
 export interface DevnetPriceResult {
   ok: boolean;
@@ -38,6 +73,7 @@ export async function moveDevnetPrice(
   if (tokenConfig.primary !== "scripted") {
     throw new Error("the manual price is only available on the scripted devnet source");
   }
+  await ensurePoolDepth(conn, keeper, file, token);
   const owner = new PublicKey(wallet);
   const mandate = await client.fetchMandate(owner, mint).catch(() => null);
   const now = new Date().toISOString();
@@ -67,17 +103,18 @@ export async function moveDevnetPrice(
     }
   }
 
+  await ensurePoolDepth(conn, keeper, file, token);
   const balance = await conn
     .getTokenAccountBalance(new PublicKey(token.poolUsdc), "confirmed")
     .catch(() => null);
   const poolUsdc = balance === null ? 0n : BigInt(balance.value.amount);
   const depthUsd = poolUsdc * 1_000n;
-  const signature = await client.observePriceBatch(
-    mint,
-    priceUsd,
-    depthUsd,
-    Math.max(tokenConfig.minSamples, 1),
-  );
+  const history = await client.fetchHistory(mint);
+  const batches = Math.max(1, Math.ceil(Math.max(history.capacity, 1) / BATCH_SIZE));
+  let signature = "";
+  for (let index = 0; index < batches; index += 1) {
+    signature = await client.observePriceBatch(mint, priceUsd, depthUsd, BATCH_SIZE);
+  }
   if (mandate !== null) {
     await client.syncMandates(mint, [mandatePda(owner, mint)[0]]);
   }
