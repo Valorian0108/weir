@@ -932,7 +932,8 @@ function DevnetTools({
       </div>
       <p className="devnet-note">
         The manual price is devnet only. Create an order, then push this token's price to your
-        sell price, or reset it to the market.
+        sell price. After a sale, press Reset price so the next order starts from the market
+        price again.
       </p>
       <div className="devnet-actions">
         <button
