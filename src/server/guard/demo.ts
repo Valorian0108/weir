@@ -126,6 +126,19 @@ export function advanceDemo(nowIso: string): DemoState {
   });
 }
 
+export function setDemoPrice(priceUsd: number, nowIso: string): DemoState {
+  const state = readDemo();
+  return write({
+    ...state,
+    priceUsd,
+    highUsd: Math.max(state.highUsd, priceUsd),
+    depthUsd: DEMO_DEPTH_USD,
+    phase: "dropped",
+    updatedAt: nowIso,
+    points: [...state.points, { at: nowIso, price: priceUsd }],
+  });
+}
+
 export function resetDemo(nowIso: string): DemoState {
   const state = readDemo();
   if (state.phase === "idle" && state.priceUsd === DEMO_START_PRICE) {

@@ -16,6 +16,7 @@ import {
   weirConnection,
 } from "./config.ts";
 import { readWeirActivity, readWeirKeeperStatus, readWeirReceipt } from "./store.ts";
+import { readManualPrice } from "./manual.ts";
 
 const EXPONENT = -WEIR_PRICE_DECIMALS;
 const TEST_DECIMALS = 6;
@@ -101,6 +102,7 @@ export async function readWeirState(wallet?: string): Promise<GuardStateView> {
     file.tokens.map(async (token): Promise<GuardTokenView> => {
       const mint = new PublicKey(token.mint);
       const market = await getMarketFor(token).catch(() => null);
+      const manual = readManualPrice(token.mint);
       let tokenConfig: TokenConfigAccount | null = null;
       let history: PriceHistoryAccount | null = null;
       try {
@@ -136,8 +138,9 @@ export async function readWeirState(wallet?: string): Promise<GuardStateView> {
         mint: token.mint,
         tokenConfig: token.tokenConfig,
         priceAccount: token.history,
-        priceUsd: market?.priceUsd ?? 0,
-        change24h: market?.change24h ?? 0,
+        priceUsd:
+          manual !== null ? Number(manual) / 10 ** WEIR_PRICE_DECIMALS : market?.priceUsd ?? 0,
+        change24h: manual !== null ? 0 : market?.change24h ?? 0,
         high24h: market?.high24h ?? 0,
         drawdownPercent: market?.drawdownPercent ?? 0,
         depthUsd: history !== null ? Number(history.depthUsd) / 10 ** WEIR_PRICE_DECIMALS : 0,

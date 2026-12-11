@@ -902,23 +902,23 @@ function DevnetTools({
   token,
   wallet,
   busy,
+  devnet,
   onTest,
   onDemo,
+  onDrop,
+  onReset,
 }: {
   token: GuardTokenView;
   wallet: string | null;
   busy: string | null;
+  devnet: boolean;
   onTest: () => void;
   onDemo: () => void;
+  onDrop: () => void;
+  onReset: () => void;
 }) {
   const order = token.order;
-  if (wallet === null) {
-    return null;
-  }
-  if (token.demo) {
-    return null;
-  }
-  if (order !== null && order.status !== "active") {
+  if (wallet === null || !devnet) {
     return null;
   }
   const active = order?.status === "active";
@@ -930,36 +930,64 @@ function DevnetTools({
         <span className="eyebrow">Devnet tools</span>
         {demo && <Tag tone="watching">Demo</Tag>}
       </div>
-      {active ? (
-        <>
-          <p className="devnet-note">
-            {demo ? `This is a demo order with a ${stop}% stop. ` : ""}
-            The test exit sells now at the live price. It is not the monitor.
-          </p>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            disabled={busy !== null}
-            onClick={onTest}
-          >
-            {busy === "test" ? "Testing..." : "Test the exit"}
-          </button>
-        </>
-      ) : (
-        <>
-          <p className="devnet-note">
-            A demo order sets a $25 order with a 3% stop on the real price. The real monitor runs
-            it, so you can watch it sell.
-          </p>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            disabled={busy !== null}
-            onClick={onDemo}
-          >
-            {busy === "demo" ? "Setting..." : "Set a demo order"}
-          </button>
-        </>
+      <p className="devnet-note">
+        The manual price is devnet only. Create an order, then push this token's price to your
+        sell price, or reset it to the market.
+      </p>
+      <div className="devnet-actions">
+        <button
+          type="button"
+          className="btn btn-secondary"
+          disabled={busy !== null || !active}
+          onClick={onDrop}
+        >
+          {busy === "drop" ? "Dropping..." : "Simulate the drop"}
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          disabled={busy !== null}
+          onClick={onReset}
+        >
+          {busy === "reset" ? "Resetting..." : "Reset price"}
+        </button>
+      </div>
+      {!token.demo &&
+        (active ? (
+          <>
+            <p className="devnet-note">
+              {demo ? `This is a demo order with a ${stop}% stop. ` : ""}
+              The test exit sells now at the live price. It is not the monitor.
+            </p>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={busy !== null}
+              onClick={onTest}
+            >
+              {busy === "test" ? "Testing..." : "Test the exit"}
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="devnet-note">
+              A demo order sets a $25 order with a 3% stop on the real price. The real monitor
+              runs it, so you can watch it sell.
+            </p>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={busy !== null}
+              onClick={onDemo}
+            >
+              {busy === "demo" ? "Setting..." : "Set a demo order"}
+            </button>
+          </>
+        ))}
+      {token.demo && !active && (
+        <p className="devnet-note">
+          The DEMO token uses the normal Set order. It is the simulated price.
+        </p>
       )}
     </section>
   );
@@ -1280,6 +1308,18 @@ export function GuardApp({ apiBase = "/api/guard" }: { apiBase?: string }) {
       await post(`${apiBase}/exit`, { wallet: requireWallet(), token: token.symbol });
     });
 
+  const movePrice = (action: "drop" | "reset") =>
+    run(action, async () => {
+      if (token === null) {
+        throw new Error("pick a token first");
+      }
+      await post(`${apiBase}/devnet`, {
+        wallet: requireWallet(),
+        token: token.symbol,
+        action,
+      });
+    });
+
   return (
     <div className="shell">
       <header className="topbar">
@@ -1396,8 +1436,11 @@ export function GuardApp({ apiBase = "/api/guard" }: { apiBase?: string }) {
                   token={token}
                   wallet={wallet}
                   busy={busy}
+                  devnet={state.cluster === "devnet"}
                   onTest={() => void testExit()}
                   onDemo={() => void demoOrder()}
+                  onDrop={() => void movePrice("drop")}
+                  onReset={() => void movePrice("reset")}
                 />
                 <Details token={token} program={state.program} />
               </>

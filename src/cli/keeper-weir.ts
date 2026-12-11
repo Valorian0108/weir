@@ -14,6 +14,7 @@ import { assertDevnet, connection } from "../server/config.ts";
 import { getMarketFor } from "../server/guard/market.ts";
 import { advanceDemo, resetDemo } from "../server/guard/demo.ts";
 import { sendAlert } from "../server/weir/alerts.ts";
+import { readManualPrice } from "../server/weir/manual.ts";
 
 const STATE_PATH = join(process.cwd(), "data", "weir-keeper.json");
 const POLL_MS = 30_000;
@@ -111,11 +112,16 @@ async function observeToken(
   let priceUsd = 0n;
   let depthUsd = 0n;
   if (info.primary === "scripted") {
-    if (token.demo === true && advanceDemoNow) {
-      advanceDemo(new Date().toISOString());
+    const manual = readManualPrice(token.mint);
+    if (manual !== null) {
+      priceUsd = manual;
+    } else {
+      if (token.demo === true && advanceDemoNow) {
+        advanceDemo(new Date().toISOString());
+      }
+      const market = await getMarketFor(token);
+      priceUsd = BigInt(Math.round(market.priceUsd * 1_000_000_000));
     }
-    const market = await getMarketFor(token);
-    priceUsd = BigInt(Math.round(market.priceUsd * 1_000_000_000));
     const balance = await client.connection
       .getTokenAccountBalance(new PublicKey(token.poolUsdc), "confirmed")
       .catch(() => null);
