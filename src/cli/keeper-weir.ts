@@ -12,7 +12,7 @@ import { usdcOut } from "../guard-chain/math.ts";
 import { loadKeypair } from "./env.ts";
 import { assertDevnet, connection } from "../server/config.ts";
 import { getMarketFor } from "../server/guard/market.ts";
-import { advanceDemo } from "../server/guard/demo.ts";
+import { advanceDemo, resetDemo } from "../server/guard/demo.ts";
 import { sendAlert } from "../server/weir/alerts.ts";
 
 const STATE_PATH = join(process.cwd(), "data", "weir-keeper.json");
@@ -105,12 +105,13 @@ async function observeToken(
   client: WeirClient,
   token: WeirDevnetToken,
   info: KeeperToken,
+  advanceDemoNow: boolean,
 ): Promise<{ priceUsd: bigint; depthUsd: bigint; twapUsd: bigint; twapValid: boolean }> {
   const mint = new PublicKey(token.mint);
   let priceUsd = 0n;
   let depthUsd = 0n;
   if (info.primary === "scripted") {
-    if (token.demo === true) {
+    if (token.demo === true && advanceDemoNow) {
       advanceDemo(new Date().toISOString());
     }
     const market = await getMarketFor(token);
@@ -230,6 +231,11 @@ async function tick(
 ): Promise<void> {
   const now = new Date().toISOString();
   const orderGroups = await scanOrders(client);
+  for (const token of tokens.values()) {
+    if (token.demo === true && (orderGroups.get(token.mint)?.length ?? 0) === 0) {
+      resetDemo(now);
+    }
+  }
   const activeMints = new Set([...orderGroups.keys(), ...tokens.keys()]);
 
   for (const mint of activeMints) {
@@ -248,7 +254,12 @@ async function tick(
         minSamples: tokenConfig.minSamples,
         poolUsdc: token.poolUsdc,
       };
-      const reading = await observeToken(client, token, info);
+      const reading = await observeToken(
+        client,
+        token,
+        info,
+        token.demo === true && (orderGroups.get(mint)?.length ?? 0) > 0,
+      );
       state.tokens[mint] = {
         symbol: token.symbol,
         priceUsd: reading.priceUsd.toString(),
